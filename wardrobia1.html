@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitAI - Outfit Generator</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f8f6f2;
+  color:#252525;
+}
+header {
+  padding:22px 8%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:white;
+}
+.logo { font-size:25px;font-weight:bold; }
+.logo span { color:#a27d61; }
+nav a {
+  margin-left:25px;
+  text-decoration:none;
+  color:#333;
+}
+.hero {
+  padding:65px 8%;
+  text-align:center;
+}
+.hero h1 { font-size:46px;margin-bottom:12px; }
+.hero p { color:#777; }
+button {
+  background:#292929;
+  color:white;
+  padding:13px 23px;
+  border:0;
+  border-radius:8px;
+  cursor:pointer;
+}
+button:hover { background:#a27d61; }
+.container {
+  max-width:950px;
+  margin:auto;
+  padding:25px;
+}
+.panel {
+  background:white;
+  border-radius:15px;
+  padding:25px;
+  margin-bottom:25px;
+}
+.upload {
+  border:2px dashed #c6b5a5;
+  padding:35px;
+  text-align:center;
+  border-radius:12px;
+}
+input { margin:15px; }
+#wardrobe {
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-top:20px;
+}
+.item {
+  width:120px;
+  padding:12px;
+  background:#f5f1ec;
+  border-radius:10px;
+  text-align:center;
+}
+.item img {
+  width:100%;
+  height:110px;
+  object-fit:cover;
+  border-radius:8px;
+}
+.outfit {
+  background:#f5f1ec;
+  padding:22px;
+  border-radius:12px;
+  margin-top:15px;
+  text-align:center;
+}
+.outfit img {
+  width:110px;
+  height:130px;
+  object-fit:cover;
+  border-radius:8px;
+  margin:8px;
+}
+footer {
+  text-align:center;
+  padding:30px;
+  color:#888;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Fit<span>AI.</span></div>
+  <nav>
+    <a href="#upload">My Wardrobe</a>
+    <a href="#generator">Outfit Generator</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Get dressed. <span style="color:#a27d61">Smarter.</span></h1>
+  <p>Your wardrobe, reimagined. Upload your clothes and let AI
+  inspire your next outfit.</p>
+  <br>
+  <button onclick="document.getElementById('upload').scrollIntoView()">
+    Build My Wardrobe
+  </button>
+</section>
+
+<div class="container">
+
+<section class="panel" id="upload">
+  <h2>01. Upload Your Clothes</h2>
+  <p>Add pictures of your clothes to your digital wardrobe.</p>
+
+  <div class="upload">
+    <h3>Upload your clothing photos</h3>
+    <p>Take a picture or choose from your gallery.</p>
+    <input type="file" id="photos" accept="image/*" capture="environment" multiple>
+  </div>
+
+  <h3>My Wardrobe</h3>
+  <div id="wardrobe"></div>
+</section>
+
+<section class="panel" id="generator">
+  <h2>02. Generate Your Outfit</h2>
+  <p>Choose your style and discover a new look.</p>
+
+  <select id="style">
+    <option value="Casual">Casual</option>
+    <option value="Streetwear">Streetwear</option>
+    <option value="Minimalist">Minimalist</option>
+    <option value="Elegant">Elegant</option>
+    <option value="Cozy">Cozy</option>
+  </select>
+
+  <br><br>
+  <button onclick="generateOutfit()">Generate My Outfit ✨</button>
+
+  <div id="result"></div>
+</section>
+
+</div>
+
+<footer>
+  FitAI © 2026 | Your personal AI stylist.
+</footer>
+
+<script>
+let clothes = [];
+
+document.getElementById("photos").addEventListener("change", function(e) {
+  const files = Array.from(e.target.files);
+
+  files.forEach(file => {
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+      clothes.push({
+        name:file.name,
+        image:event.target.result
+      });
+
+      showWardrobe();
+    };
+
+    reader.readAsDataURL(file);
+  });
+});
+
+function showWardrobe() {
+  const wardrobe = document.getElementById("wardrobe");
+  wardrobe.innerHTML = "";
+
+  clothes.forEach((item,index) => {
+    wardrobe.innerHTML += `
+      <div class="item">
+        <img src="${item.image}">
+        <p>${item.name}</p>
+        <button onclick="removeItem(${index})">Remove</button>
+      </div>
+    `;
+  });
+}
+
+function removeItem(index) {
+  clothes.splice(index,1);
+  showWardrobe();
+}
+
+function generateOutfit() {
+  const result = document.getElementById("result");
+  const style = document.getElementById("style").value;
+
+  if(clothes.length < 2) {
+    result.innerHTML = "<p>Please upload at least 2 clothing items first!</p>";
+    return;
+  }
+
+  const shuffled = [...clothes].sort(() => Math.random() - 0.5);
+  const selected = shuffled.slice(0,Math.min(3,clothes.length));
+
+  result.innerHTML = `
+    <div class="outfit">
+      <h3>Your ${style} Look ✨</h3>
+      <p>Here is a combination from your wardrobe:</p>
+      ${selected.map(item =>
+        `<img src="${item.image}" alt="Clothing item">`
+      ).join("")}
+      <br>
+      <p>Mix, match and express your style!</p>
+      <button onclick="generateOutfit()">Try Another Outfit</button>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>

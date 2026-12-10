@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardrobia - Your AI Wardrobe</title>
+<style>
+* {box-sizing:border-box}
+body {
+ margin:0;
+ font-family:'Arial',sans-serif;
+ background:#fffaf5;
+ color:#29233d;
+}
+header {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:22px 8%;
+ background:white;
+}
+.logo {
+ font-size:29px;
+ font-weight:900;
+ color:#ec559c;
+}
+nav a {
+ text-decoration:none;
+ color:#443b55;
+ margin-left:22px;
+ font-weight:bold;
+}
+.hero {
+ padding:85px 20px;
+ text-align:center;
+ background:linear-gradient(120deg,#ffd5e8,#e4d8ff,#c9f5f0);
+}
+.hero h1 {
+ font-size:52px;
+ margin:0;
+}
+.hero h1 span {color:#ec559c}
+.hero p {
+ font-size:17px;
+ color:#514767;
+}
+button {
+ border:none;
+ border-radius:30px;
+ padding:14px 25px;
+ background:#ed559d;
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:hover {transform:scale(1.04)}
+.container {
+ max-width:1000px;
+ margin:auto;
+ padding:35px 20px;
+}
+.panel {
+ background:white;
+ padding:28px;
+ border-radius:22px;
+ margin-bottom:25px;
+ box-shadow:0 5px 20px #e9dce8;
+}
+h2 {color:#8c58d8}
+.upload {
+ border:3px dashed #d5a7ef;
+ border-radius:18px;
+ padding:35px;
+ text-align:center;
+ background:#fcf6ff;
+}
+input {margin:15px}
+#wardrobe {
+ display:flex;
+ flex-wrap:wrap;
+ gap:15px;
+}
+.item {
+ width:125px;
+ padding:12px;
+ background:#fff0f6;
+ border-radius:15px;
+ text-align:center;
+}
+.item img {
+ width:100%;
+ height:115px;
+ object-fit:cover;
+ border-radius:10px;
+}
+.item button {
+ padding:8px 12px;
+ font-size:12px;
+ background:#8c58d8;
+}
+select {
+ padding:12px;
+ border:2px solid #d9c4f3;
+ border-radius:12px;
+ font-size:15px;
+}
+.outfit {
+ background:linear-gradient(120deg,#fff0f6,#f1eaff);
+ padding:25px;
+ border-radius:20px;
+ margin-top:20px;
+ text-align:center;
+}
+.outfit img {
+ width:110px;
+ height:130px;
+ object-fit:cover;
+ border-radius:13px;
+ margin:8px;
+}
+footer {
+ text-align:center;
+ padding:30px;
+ background:#29233d;
+ color:white;
+}
+@media(max-width:600px) {
+ .hero h1 {font-size:37px}
+ nav a {margin-left:8px;font-size:12px}
+ header {padding:18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🌈 Wardrobia</div>
+ <nav>
+  <a href="#upload">Wardrobe</a>
+  <a href="#generator">Generate</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <h1>Your clothes.<br>
+ <span>Your creativity.</span></h1>
+ <p>Discover endless outfits with the clothes you already own.</p>
+ <br>
+ <button onclick="document.getElementById('upload').scrollIntoView()">
+  Explore My Wardrobe ✨
+ </button>
+</section>
+
+<div class="container">
+
+<section class="panel" id="upload">
+ <h2>📸 My Colorful Closet</h2>
+ <p>Upload pictures of your clothes to get started!</p>
+
+ <div class="upload">
+  <h3>Drop your clothes here!</h3>
+  <p>Take a photo or upload from your gallery.</p>
+  <input type="file" id="photos" accept="image/*"
+   capture="environment" multiple>
+ </div>
+
+ <h3>My Clothes 🧥</h3>
+ <div id="wardrobe"></div>
+</section>
+
+<section class="panel" id="generator">
+ <h2>✨ Outfit Generator</h2>
+ <p>What's your vibe today?</p>
+
+ <select id="style">
+  <option>Casual</option>
+  <option>Streetwear</option>
+  <option>Minimalist</option>
+  <option>Elegant</option>
+  <option>Coquette</option>
+  <option>Old Money</option>
+  <option>Y2K</option>
+  <option>Comfy</option>
+ </select>
+
+ <br><br>
+ <button onclick="generateOutfit()">
+  Create My Outfit 💖
+ </button>
+
+ <div id="result"></div>
+</section>
+
+</div>
+
+<footer>
+ <h2 style="color:#ffb5dc">Wardrobia 🌈</h2>
+ Your wardrobe, your rules, your style.
+ <p>© 2026 Wardrobia</p>
+</footer>
+
+<script>
+let clothes=[];
+
+document.getElementById('photos').addEventListener('change',e=>{
+ Array.from(e.target.files).forEach(file=>{
+  const reader=new FileReader();
+  reader.onload=event=>{
+   clothes.push({
+    name:file.name,
+    image:event.target.result
+   });
+   showWardrobe();
+  };
+  reader.readAsDataURL(file);
+ });
+});
+
+function showWardrobe(){
+ const area=document.getElementById('wardrobe');
+ area.innerHTML='';
+ clothes.forEach((item,i)=>{
+  area.innerHTML+=`
+   <div class="item">
+    <img src="${item.image}">
+    <p>${item.name}</p>
+    <button onclick="removeItem(${i})">Remove</button>
+   </div>`;
+ });
+}
+
+function removeItem(i){
+ clothes.splice(i,1);
+ showWardrobe();
+}
+
+function generateOutfit(){
+ const result=document.getElementById('result');
+ const style=document.getElementById('style').value;
+
+ if(clothes.length<2){
+  result.innerHTML='<p>Upload at least 2 clothes first! 💕</p>';
+  return;
+ }
+
+ let selected=[...clothes]
+  .sort(()=>Math.random()-.5)
+  .slice(0,Math.min(3,clothes.length));
+
+ result.innerHTML=`
+  <div class="outfit">
+   <h2>Your ${style} Outfit! 💖</h2>
+   <p>Here's your new look:</p>
+   ${selected.map(item=>
+    `<img src="${item.image}">`
+   ).join('')}
+   <p>Go out and show off your style! ✨</p>
+   <button onclick="generateOutfit()">Try Again 🔄</button>
+  </div>`;
+}
+</script>
+
+</body>
+</html>

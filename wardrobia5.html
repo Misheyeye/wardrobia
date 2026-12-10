@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wardrobia — Colorful AI Fashion Stylist & Digital Closet</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Fraunces & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Outfit"', 'sans-serif'],
+                        editorial: ['"Fraunces"', 'serif'],
+                    },
+                    colors: {
+                        hotpink: {
+                            50: '#FFF0F6',
+                            100: '#FFD6E7',
+                            400: '#FF75A8',
+                            500: '#FF4D8D',
+                            600: '#E03573',
+                        },
+                        sunny: {
+                            50: '#FFFBEB',
+                            100: '#FEF3C7',
+                            300: '#FFE08A',
+                            400: '#FFD166',
+                            500: '#F5B82E',
+                        },
+                        tealpop: {
+                            50: '#ECFDF8',
+                            100: '#CCFBEF',
+                            400: '#2CEAA3',
+                            500: '#06D6A0',
+                            600: '#04B385',
+                        },
+                        violetpop: {
+                            50: '#F6F0FC',
+                            100: '#E9D8FA',
+                            400: '#9D4EDD',
+                            500: '#7B2CBF',
+                            600: '#5A189A',
+                        },
+                        coralpop: {
+                            50: '#FFF3EF',
+                            100: '#FFE0D6',
+                            400: '#FF9678',
+                            500: '#FF7B54',
+                            600: '#E85D35',
+                        },
+                        cream: '#FFFDF9',
+                        ink: '#1A1423',
+                    },
+                    boxShadow: {
+                        'neo': '4px 4px 0px 0px #1A1423',
+                        'neo-lg': '6px 6px 0px 0px #1A1423',
+                        'neo-sm': '2px 2px 0px 0px #1A1423',
+                        'soft': '0 14px 34px -10px rgba(26, 20, 35, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFFDF9;
+            background-image:
+                radial-gradient(circle at 8% 12%, rgba(255, 77, 141, 0.13) 0%, transparent 38%),
+                radial-gradient(circle at 92% 10%, rgba(255, 209, 102, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 88% 88%, rgba(6, 214, 160, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 12% 88%, rgba(123, 44, 191, 0.12) 0%, transparent 42%);
+            background-attachment: fixed;
+            color: #1A1423;
+        }
+
+        /* Neo-brutalist tactile button */
+        .btn-neo {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+        .btn-neo:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px #1A1423;
+        }
+        .btn-neo:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px 0px #1A1423;
+        }
+
+        .btn-neo-sm {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-neo-sm:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px 0px #1A1423;
+        }
+        .btn-neo-sm:active {
+            transform: translate(1px, 1px);
+            box-shadow: 0px 0px 0px 0px #1A1423;
+        }
+
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatY 4.5s ease-in-out infinite;
+        }
+
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-view {
+            animation: slideUpFade 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .nav-pill.active {
+            background-color: #1A1423;
+            color: #FFFFFF;
+            box-shadow: 3px 3px 0px 0px #FF4D8D;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sunny-400 selection:text-ink">
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- ======================================================================= -->
+    <!-- TOP NAVIGATION BAR                                                      -->
+    <!-- ======================================================================= -->
+    <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b-2 border-ink">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Brand Logo -->
+            <button onclick="switchView('stylist')" class="flex items-center gap-3 group text-left cursor-pointer focus:outline-none">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-hotpink-500 via-coralpop-500 to-sunny-400 border-2 border-ink shadow-neo-sm flex items-center justify-center group-hover:rotate-6 transition-transform">
+                    <i class="ph-fill ph-coat-hanger text-2xl text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-editorial text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
+                            Wardrobia
+                        </span>
+                        <span class="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider rounded-full bg-tealpop-400 text-ink border border-ink">
+                            Studio
+                        </span>
+                    </div>
+                    <p class="text-[11px] font-semibold text-ink/60 hidden sm:block">AI Body-Shape Stylist & Digital Closet</p>
+                </div>
+            </button>
+
+            <!-- Center Navigation Views -->
+            <nav class="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-between sm:justify-center gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-ink shadow-neo-sm overflow-x-auto no-scrollbar">
+                <button id="nav-stylist" onclick="switchView('stylist')" class="nav-pill active flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer">
+                    <i class="ph-fill ph-sparkle text-sunny-400 text-base"></i>
+                    <span>Body Shape Stylist</span>
+                </button>
+                <button id="nav-closet" onclick="switchView('closet')" class="nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-ink/80 hover:text-ink whitespace-nowrap transition-all cursor-pointer">
+                    <i class="ph-fill ph-t-shirt text-tealpop-500 text-base"></i>
+                    <span>My Digital Closet</span>
+                    <span id="header-closet-count" class="px-2 py-0.5 text-[11px] rounded-full bg-tealpop-100 text-ink font-extrabold border border-ink/20">6</span>
+                </button>
+                <button id="nav-lookbook" onclick="switchView('lookbook')" class="nav-pill flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-ink/80 hover:text-ink whitespace-nowrap transition-all cursor-pointer">
+                    <i class="ph-fill ph-heart text-hotpink-500 text-base"></i>
+                    <span>Saved Lookbook</span>
+                    <span id="header-saved-count" class="px-2 py-0.5 text-[11px] rounded-full bg-hotpink-100 text-hotpink-600 font-extrabold border border-ink/20">0</span>
+                </button>
+            </nav>
+
+            <!-- Right Auth Area (Logged Out State vs Logged In State) -->
+            <div class="order-2 lg:order-3 flex items-center gap-2.5">
+                
+                <!-- Logged OUT Buttons -->
+                <div id="auth-logged-out-controls" class="flex items-center gap-2">
+                    <button onclick="openAuthModal('login')" class="btn-neo-sm px-3.5 py-2 rounded-xl bg-white hover:bg-sunny-50 text-ink font-bold text-xs sm:text-sm border-2 border-ink shadow-neo-sm cursor-pointer">
+                        Log In
+                    </button>
+                    <button onclick="openAuthModal('signup')" class="btn-neo-sm px-4 py-2 rounded-xl bg-hotpink-500 hover:bg-hotpink-600 text-white font-bold text-xs sm:text-sm border-2 border-ink shadow-neo-sm flex items-center gap-1.5 cursor-pointer">
+                        <i class="ph-bold ph-user-plus"></i>
+                        <span>Sign Up</span>
+                    </button>
+                </div>
+
+                <!-- Logged IN Profile Dropdown Trigger -->
+                <div id="auth-logged-in-controls" class="hidden relative">
+                    <button onclick="toggleAccountMenu()" class="btn-neo-sm flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-2xl bg-sunny-300 hover:bg-sunny-400 border-2 border-ink shadow-neo-sm cursor-pointer">
+                        <div id="header-user-avatar" class="w-8 h-8 rounded-xl bg-violetpop-500 text-white font-display font-extrabold text-sm flex items-center justify-center border border-ink">
+                            W
+                        </div>
+                        <div class="text-left hidden sm:block">
+                            <div id="header-user-name" class="text-xs font-extrabold text-ink leading-none">Maya Lin</div>
+                            <div id="header-user-shape" class="text-[10px] font-bold text-ink/70 mt-0.5">Hourglass</div>
+                        </div>
+                        <i class="ph-bold ph-caret-down text-xs text-ink"></i>
+                    </button>
+
+                    <!-- Account Dropdown Menu -->
+                    <div id="account-dropdown" class="hidden absolute right-0 mt-2.5 w-64 rounded-2xl bg-white border-2 border-ink shadow-neo-lg p-3 z-50 space-y-2">
+                        <div class="p-2.5 rounded-xl bg-violetpop-50 border border-ink/15">
+                            <div class="text-xs font-bold text-violetpop-600 uppercase tracking-wider">Signed in as</div>
+                            <div id="dropdown-user-name" class="font-display font-extrabold text-base text-ink truncate">Maya Lin</div>
+                            <div id="dropdown-user-email" class="text-xs text-ink/60 truncate">maya@wardrobia.style</div>
+                        </div>
+
+                        <div class="pt-1">
+                            <label class="block text-[11px] font-extrabold uppercase text-ink/60 px-1 mb-1">Default Body Shape</label>
+                            <select id="dropdown-shape-select" onchange="updateUserDefaultShape(this.value)" class="w-full px-3 py-2 rounded-xl border-2 border-ink text-xs font-bold bg-cream focus:outline-none cursor-pointer">
+                                <option value="hourglass">Hourglass</option>
+                                <option value="pear">Pear (Triangle)</option>
+                                <option value="inverted">Inverted Triangle</option>
+                                <option value="rectangle">Rectangle (Athletic)</option>
+                                <option value="apple">Apple (Round)</option>
+                            </select>
+                        </div>
+
+                        <button onclick="switchView('lookbook'); toggleAccountMenu();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-hotpink-50 text-xs font-bold text-ink flex items-center justify-between cursor-pointer">
+                            <span class="flex items-center gap-2"><i class="ph-fill ph-heart text-hotpink-500 text-base"></i> My Saved Lookbook</span>
+                            <span id="dropdown-saved-badge" class="px-2 py-0.5 rounded-full bg-hotpink-100 text-hotpink-600 font-extrabold">0</span>
+                        </button>
+
+                        <hr class="border-ink/10">
+
+                        <button onclick="logoutUser()" class="w-full px-3 py-2 rounded-xl bg-coralpop-100 hover:bg-coralpop-500 hover:text-white text-coralpop-600 font-extrabold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                            <i class="ph-bold ph-sign-out text-sm"></i> Log Out
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================= -->
+    <!-- MAIN APPLICATION CONTENT                                                -->
+    <!-- ======================================================================= -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+
+        <!-- =================================================================== -->
+        <!-- VIEW 1: BODY SHAPE STYLIST                                          -->
+        <!-- =================================================================== -->
+        <section id="view-stylist" class="space-y-8 animate-view">
+
+            <!-- Editorial Colorful Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-hotpink-500 via-violetpop-500 to-coralpop-500 p-6 sm:p-9 text-white border-2 border-ink shadow-neo-lg">
+                <div class="relative z-10 max-w-2xl space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sunny-400 text-ink border border-ink text-xs font-extrabold uppercase tracking-wider shadow-neo-sm">
+                        <i class="ph-fill ph-sparkle"></i> Personalized Proportion AI
+                    </div>
+                    <h1 class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+                        Outfits tailored to celebrate your silhouette.
+                    </h1>
+                    <p class="text-white/95 text-sm sm:text-base font-medium max-w-xl">
+                        Choose your body shape, occasion, and color mood. Wardrobia curates 3 complete multi-piece looks with styling secrets explaining why every cut flatters you.
+                    </p>
+                    <div id="guest-hero-cta" class="pt-1 flex flex-wrap items-center gap-3">
+                        <button onclick="openAuthModal('signup')" class="btn-neo-sm px-4 py-2 rounded-xl bg-white text-ink font-extrabold text-xs sm:text-sm border-2 border-ink shadow-neo-sm flex items-center gap-2 cursor-pointer">
+                            <i class="ph-fill ph-user-circle-plus text-hotpink-500 text-lg"></i>
+                            <span>Create Free Account to Save Looks</span>
+                        </button>
+                        <button onclick="loginAsDemoUser()" class="px-3.5 py-2 rounded-xl bg-ink/25 hover:bg-ink/40 text-white font-bold text-xs sm:text-sm border border-white/40 transition-colors cursor-pointer">
+                            ⚡ Quick Demo Login
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Decorative Floating Fashion Tiles -->
+                <div class="hidden xl:flex items-center gap-4 absolute right-10 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <div class="w-24 h-24 rounded-3xl bg-sunny-400 border-2 border-ink shadow-neo flex flex-col items-center justify-center text-ink animate-float" style="animation-delay: 0s;">
+                        <i class="ph-fill ph-dress text-4xl"></i>
+                        <span class="text-[10px] font-extrabold mt-1">SILHOUETTE</span>
+                    </div>
+                    <div class="w-28 h-28 rounded-full bg-tealpop-400 border-2 border-ink shadow-neo flex flex-col items-center justify-center text-ink animate-float" style="animation-delay: 1.2s;">
+                        <i class="ph-fill ph-palette text-5xl"></i>
+                        <span class="text-[10px] font-extrabold mt-1">COLOR MOOD</span>
+                    </div>
+                    <div class="w-24 h-24 rounded-3xl bg-white border-2 border-ink shadow-neo flex flex-col items-center justify-center text-hotpink-500 animate-float" style="animation-delay: 2.1s;">
+                        <i class="ph-fill ph-high-heel text-4xl"></i>
+                        <span class="text-[10px] font-extrabold text-ink mt-1">STYLING</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stylist Controls Panel -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-ink shadow-neo space-y-7">
+                
+                <!-- Step 1: Select Body Shape -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h2 class="font-display text-xl font-extrabold flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-full bg-hotpink-500 text-white border-2 border-ink text-sm flex items-center justify-center">1</span>
+                            Select Your Body Shape
+                        </h2>
+                        <span id="stylist-active-shape-pill" class="px-3 py-1 rounded-full bg-hotpink-100 text-hotpink-600 border border-hotpink-400 text-xs font-extrabold">
+                            Hourglass Selected
+                        </span>
+                    </div>
+
+                    <div id="body-shape-selector" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                        <!-- Rendered via JS -->
+                    </div>
+
+                    <!-- Dynamic Shape Insight Banner -->
+                    <div id="shape-insight-box" class="mt-4 p-4 rounded-2xl bg-sunny-50 border-2 border-sunny-400 flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-sunny-400 border border-ink flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="ph-fill ph-lightbulb text-lg text-ink"></i>
+                        </div>
+                        <div>
+                            <div id="shape-insight-title" class="text-xs font-extrabold uppercase tracking-wider text-ink">Hourglass Proportion Goal</div>
+                            <p id="shape-insight-desc" class="text-sm text-ink/80 font-medium mt-0.5">
+                                Balanced shoulders and hips with a naturally defined waist. Focus on tailored, waist-cinching silhouettes that mirror your natural symmetry.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 & Step 3: Occasion & Color Palette Mood -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 border-t-2 border-ink/10">
+                    
+                    <!-- Step 2: Occasion / Vibe -->
+                    <div>
+                        <h3 class="font-display text-lg font-extrabold flex items-center gap-2 mb-3">
+                            <span class="w-7 h-7 rounded-full bg-tealpop-400 text-ink border-2 border-ink text-sm flex items-center justify-center">2</span>
+                            Choose Occasion & Vibe
+                        </h3>
+                        <div id="occasion-selector" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Color Palette Mood -->
+                    <div>
+                        <h3 class="font-display text-lg font-extrabold flex items-center gap-2 mb-3">
+                            <span class="w-7 h-7 rounded-full bg-violetpop-500 text-white border-2 border-ink text-sm flex items-center justify-center">3</span>
+                            Color Palette Mood
+                        </h3>
+                        <div id="palette-selector" class="grid grid-cols-2 gap-2.5">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate CTA -->
+                <div class="pt-2">
+                    <button onclick="generateStyledOutfits(true)" class="btn-neo w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sunny-400 via-coralpop-400 to-hotpink-500 text-ink font-display text-lg sm:text-xl font-extrabold border-2 border-ink shadow-neo flex items-center justify-center gap-3 cursor-pointer">
+                        <i class="ph-fill ph-magic-wand text-2xl"></i>
+                        <span>Generate 3 Curated Outfits</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Generated 3 Outfit Cards Grid -->
+            <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-editorial text-2xl sm:text-3xl font-extrabold text-ink flex items-center gap-2.5">
+                        <span>Your Curated Looks</span>
+                        <span id="results-subtitle-badge" class="text-xs font-sans font-extrabold px-3 py-1 rounded-full bg-tealpop-100 text-ink border border-ink">
+                            Hourglass • Casual Chic
+                        </span>
+                    </h2>
+                    <button onclick="generateStyledOutfits(true)" class="btn-neo-sm px-4 py-2 rounded-xl bg-white hover:bg-violetpop-50 text-ink font-bold text-xs sm:text-sm border-2 border-ink shadow-neo-sm flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-arrows-clockwise"></i> Shuffle All 3
+                    </button>
+                </div>
+
+                <div id="generated-outfits-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- 3 Rich Outfit Cards Rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- VIEW 2: MY DIGITAL CLOSET & MIX-AND-MATCH STUDIO                    -->
+        <!-- =================================================================== -->
+        <section id="view-closet" class="hidden space-y-8 animate-view">
+            
+            <!-- Top Workspace: Upload Clothes + Live Outfit Canvas -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left (5 cols): Upload Clothing Photo Form -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 border-2 border-ink shadow-neo space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-tealpop-100 text-ink border border-ink text-[11px] font-extrabold uppercase">
+                                Digitize Wardrobe
+                            </span>
+                            <h2 class="font-editorial text-2xl font-extrabold text-ink mt-1">Upload Your Clothes</h2>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-sunny-300 border-2 border-ink flex items-center justify-center">
+                            <i class="ph-fill ph-camera-plus text-2xl text-ink"></i>
+                        </div>
+                    </div>
+
+                    <!-- Drag & Drop / File Picker Zone -->
+                    <div id="closet-dropzone" onclick="document.getElementById('closet-photo-input').click()" class="border-2 border-dashed border-violetpop-500 hover:border-hotpink-500 bg-violetpop-50/60 hover:bg-hotpink-50/50 rounded-2xl p-5 text-center transition-all cursor-pointer group">
+                        <input type="file" id="closet-photo-input" accept="image/*" class="hidden" onchange="handleClosetPhotoUpload(event)">
+                        
+                        <div id="dropzone-empty-state" class="space-y-2 py-2">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-white border-2 border-ink shadow-neo-sm flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <i class="ph-fill ph-cloud-arrow-up text-2xl text-violetpop-500"></i>
+                            </div>
+                            <p class="text-sm font-extrabold text-ink">
+                                Drop a photo of your item or <span class="text-hotpink-500 underline">choose file</span>
+                            </p>
+                            <p class="text-xs text-ink/60 font-medium">PNG, JPG, WEBP • Automatically saved to your closet</p>
+                        </div>
+
+                        <div id="dropzone-preview-state" class="hidden flex items-center gap-4 text-left">
+                            <img id="closet-upload-preview" src="" alt="Preview" class="w-20 h-20 rounded-2xl object-cover border-2 border-ink bg-white shrink-0">
+                            <div class="space-y-1">
+                                <span class="inline-block px-2 py-0.5 rounded-md bg-tealpop-400 text-ink text-[11px] font-extrabold border border-ink">Photo Ready!</span>
+                                <p class="text-xs font-bold text-ink">Fill in the details below and click Add Item.</p>
+                                <button type="button" onclick="clearUploadPreview(event)" class="text-xs font-extrabold text-hotpink-600 underline cursor-pointer">
+                                    Remove photo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tagging Form -->
+                    <form onsubmit="submitNewClosetItem(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase text-ink/70 mb-1">Item Name *</label>
+                            <input type="text" id="new-item-name" required placeholder="e.g., Hot Pink Cropped Blazer" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-ink bg-cream text-sm font-bold focus:outline-none focus:bg-white">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase text-ink/70 mb-1">Category</label>
+                                <select id="new-item-category" class="w-full px-3 py-2.5 rounded-xl border-2 border-ink bg-cream text-sm font-bold focus:outline-none cursor-pointer">
+                                    <option value="Tops">Tops</option>
+                                    <option value="Bottoms">Bottoms</option>
+                                    <option value="Outerwear">Dresses / Outerwear</option>
+                                    <option value="Shoes">Shoes</option>
+                                    <option value="Accessories">Accessories</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold uppercase text-ink/70 mb-1">Color Theme Tag</label>
+                                <select id="new-item-color" class="w-full px-3 py-2.5 rounded-xl border-2 border-ink bg-cream text-sm font-bold focus:outline-none cursor-pointer">
+                                    <option value="#FF4D8D" data-cname="Hot Pink">Hot Pink</option>
+                                    <option value="#FF7B54" data-cname="Coral Orange">Coral Orange</option>
+                                    <option value="#FFD166" data-cname="Sunny Yellow">Sunny Yellow</option>
+                                    <option value="#06D6A0" data-cname="Emerald Teal">Emerald Teal</option>
+                                    <option value="#7B2CBF" data-cname="Royal Violet">Royal Violet</option>
+                                    <option value="#3B82F6" data-cname="Cobalt Blue">Cobalt Blue</option>
+                                    <option value="#68A357" data-cname="Sage Green">Sage Green</option>
+                                    <option value="#E6CCB2" data-cname="Warm Beige">Warm Beige</option>
+                                    <option value="#F8FAFC" data-cname="Crisp White">Crisp White</option>
+                                    <option value="#1A1423" data-cname="Jet Black">Jet Black</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-neo w-full py-3 px-5 rounded-2xl bg-tealpop-400 hover:bg-tealpop-500 text-ink font-display font-extrabold text-base border-2 border-ink shadow-neo flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="ph-bold ph-plus-circle text-xl"></i>
+                            <span>Add Piece to My Closet</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right (7 cols): Live Outfit Canvas / Mix & Match Builder -->
+                <div class="lg:col-span-7 bg-gradient-to-br from-sunny-100 via-cream to-hotpink-50 rounded-3xl p-6 border-2 border-ink shadow-neo space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-violetpop-500 text-white border border-ink text-[11px] font-extrabold uppercase">
+                                Interactive Styling Board
+                            </span>
+                            <h2 class="font-editorial text-2xl font-extrabold text-ink mt-1">Outfit Canvas & Auto-Mixer</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="autoStyleClosetCanvas()" class="btn-neo-sm px-4 py-2.5 rounded-xl bg-sunny-400 hover:bg-sunny-300 text-ink font-extrabold text-xs sm:text-sm border-2 border-ink shadow-neo-sm flex items-center gap-1.5 cursor-pointer">
+                                <i class="ph-fill ph-shuffle text-base"></i>
+                                <span>Auto-Style My Closet</span>
+                            </button>
+                            <button onclick="clearOutfitCanvas()" class="px-3 py-2.5 rounded-xl bg-white hover:bg-coralpop-50 text-ink/80 font-bold text-xs border-2 border-ink cursor-pointer" title="Clear Board">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-xs font-semibold text-ink/70">
+                        Click any item in your closet below to pin it onto your styling board, or hit <strong>Auto-Style My Closet</strong> to generate a random combination!
+                    </p>
+
+                    <!-- 4-Slot Styling Board -->
+                    <div id="outfit-canvas-slots" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <!-- Slots populated by JS: Tops, Bottoms, Outerwear/Shoes, Accessories -->
+                    </div>
+
+                    <!-- Save Custom Canvas Outfit Bar -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                        <input type="text" id="canvas-outfit-title" placeholder="Name your custom outfit (e.g., Friday Gallery Hop)..." class="flex-grow px-4 py-2.5 rounded-xl border-2 border-ink bg-white text-sm font-bold focus:outline-none">
+                        <button onclick="saveCanvasOutfitToLookbook()" class="btn-neo-sm px-5 py-2.5 rounded-xl bg-hotpink-500 hover:bg-hotpink-600 text-white font-extrabold text-sm border-2 border-ink shadow-neo-sm flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
+                            <i class="ph-fill ph-heart"></i>
+                            <span>Save to Lookbook</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Closet Filter & Wardrobe Grid -->
+            <div class="space-y-4">
+                <div class="flex flex-col gap-3 bg-white p-4 rounded-2xl border-2 border-ink shadow-neo-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="font-display text-xl font-extrabold text-ink flex items-center gap-2">
+                            <i class="ph-fill ph-coat-hanger text-hotpink-500 text-2xl"></i>
+                            <span>Wardrobe Gallery</span>
+                            <span id="closet-filtered-count" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-sunny-300 border border-ink">10 items</span>
+                        </h3>
+
+                        <!-- Category Filter Pills -->
+                        <div id="closet-category-filters" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+                            <!-- Filter pills rendered via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Color Theme Filter Strip -->
+                    <div class="pt-2.5 border-t border-ink/10 flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-ink/60 mr-1 flex items-center gap-1">
+                            <i class="ph-fill ph-palette text-hotpink-500 text-sm"></i> Color Theme:
+                        </span>
+                        <div id="closet-color-filters" class="flex items-center gap-1.5 flex-wrap">
+                            <!-- Color theme filter pills rendered via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wardrobe Items Grid -->
+                <div id="closet-items-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
+                    <!-- Wardrobe cards rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- VIEW 3: SAVED LOOKBOOK                                              -->
+        <!-- =================================================================== -->
+        <section id="view-lookbook" class="hidden space-y-6 animate-view">
+            
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-ink shadow-neo flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-hotpink-100 text-hotpink-600 border border-ink text-xs font-extrabold uppercase">
+                        <i class="ph-fill ph-bookmark-simple"></i> Personal Collection
+                    </div>
+                    <h1 class="font-editorial text-3xl sm:text-4xl font-extrabold text-ink mt-1.5">
+                        My Saved Lookbook
+                    </h1>
+                    <p id="lookbook-owner-subtitle" class="text-sm font-medium text-ink/70 mt-1">
+                        All your favorite body-shape outfits and custom digital closet remixes saved in one place.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="switchView('stylist')" class="btn-neo-sm px-4 py-2.5 rounded-xl bg-sunny-400 text-ink font-extrabold text-xs sm:text-sm border-2 border-ink shadow-neo-sm flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-sparkle"></i> Body Shape Stylist
+                    </button>
+                    <button onclick="switchView('closet')" class="btn-neo-sm px-4 py-2.5 rounded-xl bg-tealpop-400 text-ink font-extrabold text-xs sm:text-sm border-2 border-ink shadow-neo-sm flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-t-shirt"></i> Digital Closet
+                    </button>
+                </div>
+            </div>
+
+            <!-- Saved Outfits Grid -->
+            <div id="lookbook-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Empty Lookbook State -->
+            <div id="lookbook-empty-state" class="hidden bg-white rounded-3xl p-12 border-2 border-dashed border-ink/30 text-center space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-hotpink-100 border-2 border-ink flex items-center justify-center">
+                    <i class="ph-fill ph-heart-break text-3xl text-hotpink-500"></i>
+                </div>
+                <h3 class="font-editorial text-2xl font-extrabold text-ink">Your Lookbook is waiting for its first outfit!</h3>
+                <p class="text-sm text-ink/70 max-w-md mx-auto font-medium">
+                    Generate tailored looks in the Body Shape Stylist or assemble pieces from your Digital Closet and click <strong>Save to Lookbook</strong>.
+                </p>
+                <div class="pt-2">
+                    <button onclick="switchView('stylist')" class="btn-neo px-6 py-3 rounded-2xl bg-hotpink-500 text-white font-display font-extrabold text-sm border-2 border-ink shadow-neo cursor-pointer">
+                        Explore Outfit Ideas
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ======================================================================= -->
+    <!-- AUTHENTICATION MODAL (LOG IN / SIGN UP / DEMO ACCOUNT)                  -->
+    <!-- ======================================================================= -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm">
+        <div class="relative w-full max-w-md rounded-3xl bg-cream border-2 border-ink shadow-neo-lg overflow-hidden animate-view">
+            
+            <!-- Colorful Top Header Strip -->
+            <div class="bg-gradient-to-r from-hotpink-500 via-sunny-400 to-tealpop-400 p-5 border-b-2 border-ink flex items-center justify-between">
+                <div class="flex items-center gap-2.5 bg-white px-3 py-1.5 rounded-xl border-2 border-ink shadow-neo-sm">
+                    <i class="ph-fill ph-coat-hanger text-xl text-hotpink-500"></i>
+                    <span class="font-editorial font-extrabold text-lg text-ink">Wardrobia</span>
+                </div>
+                <button onclick="closeAuthModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-coralpop-100 border-2 border-ink flex items-center justify-center text-ink cursor-pointer" title="Close Modal">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Mode Switcher Tabs -->
+                <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-ink/5 border-2 border-ink">
+                    <button id="auth-tab-login" onclick="setAuthModalMode('login')" class="py-2 rounded-xl font-display font-extrabold text-sm transition-all bg-ink text-white cursor-pointer">
+                        Log In
+                    </button>
+                    <button id="auth-tab-signup" onclick="setAuthModalMode('signup')" class="py-2 rounded-xl font-display font-extrabold text-sm transition-all text-ink/70 hover:text-ink cursor-pointer">
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- LOG IN FORM -->
+                <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-ink/70 mb-1">Email Address</label>
+                        <input type="email" id="login-email" required placeholder="you@wardrobia.style" class="w-full px-4 py-2.5 rounded-xl border-2 border-ink bg-white text-sm font-bold focus:outline-none focus:border-hotpink-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-ink/70 mb-1">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border-2 border-ink bg-white text-sm font-bold focus:outline-none focus:border-hotpink-500">
+                    </div>
+                    <button type="submit" class="btn-neo w-full py-3.5 rounded-2xl bg-hotpink-500 hover:bg-hotpink-600 text-white font-display font-extrabold text-base border-2 border-ink shadow-neo cursor-pointer">
+                        Log In to My Closet
+                    </button>
+                </form>
+
+                <!-- SIGN UP FORM -->
+                <form id="signup-form" onsubmit="handleSignupSubmit(event)" class="hidden space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-ink/70 mb-1">Your Name</label>
+                        <input type="text" id="signup-name" required placeholder="e.g., Maya Lin" class="w-full px-4 py-2.5 rounded-xl border-2 border-ink bg-white text-sm font-bold focus:outline-none focus:border-violetpop-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-ink/70 mb-1">Email Address</label>
+                        <input type="email" id="signup-email" required placeholder="maya@wardrobia.style" class="w-full px-4 py-2.5 rounded-xl border-2 border-ink bg-white text-sm font-bold focus:outline-none focus:border-violetpop-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase text-ink/70 mb-1">Password</label>
+                            <input type="password" id="signup-password" required placeholder="Create password" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-ink bg-white text-sm font-bold focus:outline-none focus:border-violetpop-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase text-ink/70 mb-1">Body Shape (Optional)</label>
+                            <select id="signup-shape" class="w-full px-3 py-2.5 rounded-xl border-2 border-ink bg-white text-sm font-bold focus:outline-none cursor-pointer">
+                                <option value="hourglass">Hourglass</option>
+                                <option value="pear">Pear (Triangle)</option>
+                                <option value="inverted">Inverted Triangle</option>
+                                <option value="rectangle">Rectangle</option>
+                                <option value="apple">Apple (Round)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-neo w-full py-3.5 rounded-2xl bg-tealpop-400 hover:bg-tealpop-500 text-ink font-display font-extrabold text-base border-2 border-ink shadow-neo cursor-pointer">
+                        Create My Wardrobia Account
+                    </button>
+                </form>
+
+                <!-- Divider + Instant Demo Login -->
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t-2 border-ink/10"></div>
+                    <span class="flex-shrink mx-3 text-xs font-extrabold uppercase text-ink/40">or instant preview</span>
+                    <div class="flex-grow border-t-2 border-ink/10"></div>
+                </div>
+
+                <button type="button" onclick="loginAsDemoUser()" class="btn-neo-sm w-full py-3 rounded-2xl bg-sunny-300 hover:bg-sunny-400 text-ink font-display font-extrabold text-sm border-2 border-ink shadow-neo-sm flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="ph-fill ph-lightning text-violetpop-600 text-lg"></i>
+                    <span>Continue as Guest / Demo Stylist</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-14 border-t-2 border-ink bg-white py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <span class="font-editorial text-xl font-extrabold text-ink">Wardrobia</span>
+                <span class="text-xs font-bold text-ink/60">• Color-First Body Shape Styling & Digital Closet</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded-full bg-hotpink-500 border border-ink" title="Hot Pink"></span>
+                <span class="w-3.5 h-3.5 rounded-full bg-sunny-400 border border-ink" title="Sunny Yellow"></span>
+                <span class="w-3.5 h-3.5 rounded-full bg-tealpop-400 border border-ink" title="Electric Teal"></span>
+                <span class="w-3.5 h-3.5 rounded-full bg-violetpop-500 border border-ink" title="Royal Violet"></span>
+                <span class="w-3.5 h-3.5 rounded-full bg-coralpop-500 border border-ink" title="Coral"></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================================================================= -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                            -->
+    <!-- ======================================================================= -->
+    <script>
+        // =====================================================================
+        // 1. CONSTANTS & CURATED FASHION KNOWLEDGE BASE
+        // =====================================================================
+
+        const STORAGE_KEYS = {
+            USERS: 'wardrobia_users_v1',
+            SESSION: 'wardrobia_session_v1',
+            CLOSET_PREFIX: 'wardrobia_closet_',
+            LOOKBOOK_PREFIX: 'wardrobia_lookbook_'
+        };
+
+        const BODY_SHAPES = [
+            {
+                id: 'hourglass',
+                name: 'Hourglass',
+                tagline: 'Defined Waist',
+                accentBg: 'bg-hotpink-100',
+                activeBg: 'bg-hotpink-500 text-white',
+                insightTitle: 'Hourglass Proportion Goal',
+                insightDesc: 'Balanced shoulders and hips with a naturally cinched waist. Choose tailored, curve-skimming silhouettes and wrap necklines that celebrate your symmetry.',
+                svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 mx-auto" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 11h32L37 32l11 21H16l11-21L16 11z"/>
+                      </svg>`
+            },
+            {
+                id: 'pear',
+                name: 'Pear (Triangle)',
+                tagline: 'Fuller Hips',
+                accentBg: 'bg-tealpop-100',
+                activeBg: 'bg-tealpop-400 text-ink',
+                insightTitle: 'Pear Silhouette Goal',
+                insightDesc: 'Hips and thighs are wider than your shoulders. Draw focus upward with statement sleeves, boat necks, and bright tops paired with A-line or wide-leg bottoms.',
+                svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 mx-auto" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M24 11h16l13 42H11L24 11z"/>
+                      </svg>`
+            },
+            {
+                id: 'inverted',
+                name: 'Inverted Triangle',
+                tagline: 'Strong Shoulders',
+                accentBg: 'bg-violetpop-100',
+                activeBg: 'bg-violetpop-500 text-white',
+                insightTitle: 'Inverted Triangle Goal',
+                insightDesc: 'Broad shoulders or bust tapering down to narrower hips. Soften the shoulder line with V-necks and add volume, pleats, or bold colors to your lower half.',
+                svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 mx-auto" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 11h42L40 53H24L11 11z"/>
+                      </svg>`
+            },
+            {
+                id: 'rectangle',
+                name: 'Rectangle',
+                tagline: 'Athletic & Straight',
+                accentBg: 'bg-sunny-100',
+                activeBg: 'bg-sunny-400 text-ink',
+                insightTitle: 'Rectangle (Athletic) Goal',
+                insightDesc: 'Shoulders, waist, and hips align in a sleek vertical column. Create curves and dimension using belted waists, peplums, cropped jackets, and color-blocking.',
+                svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 mx-auto" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="18" y="11" width="28" height="42" rx="5"/>
+                      </svg>`
+            },
+            {
+                id: 'apple',
+                name: 'Apple (Round)',
+                tagline: 'Slender Legs',
+                accentBg: 'bg-coralpop-100',
+                activeBg: 'bg-coralpop-500 text-white',
+                insightTitle: 'Apple Silhouette Goal',
+                insightDesc: 'Fuller midsection with great legs and arms. Elongate your torso with open blazers, V-necks, and empire waists while highlighting your legs with cropped trousers.',
+                svg: `<svg viewBox="0 0 64 64" class="w-10 h-10 mx-auto" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="32" cy="32" rx="19" ry="21"/>
+                      </svg>`
+            }
+        ];
+
+        const OCCASIONS = [
+            { id: 'Casual Chic', icon: 'ph-sun' },
+            { id: 'Streetwear', icon: 'ph-sneaker' },
+            { id: 'Office / Smart', icon: 'ph-briefcase' },
+            { id: 'Date Night', icon: 'ph-sparkle' },
+            { id: 'Party / Bold', icon: 'ph-confetti' }
+        ];
+
+        const COLOR_MOODS = [
+            {
+                id: 'dopamine',
+                name: 'Dopamine Brights',
+                swatches: ['#FF4D8D', '#FFD166', '#06D6A0']
+            },
+            {
+                id: 'coral_sunset',
+                name: 'Coral Sunset',
+                swatches: ['#FF7B54', '#FFD166', '#FF4D8D']
+            },
+            {
+                id: 'cobalt_pop',
+                name: 'Cobalt & Violet',
+                swatches: ['#3B82F6', '#7B2CBF', '#06D6A0']
+            },
+            {
+                id: 'botanical_sage',
+                name: 'Botanical Sage',
+                swatches: ['#68A357', '#E6CCB2', '#F8FAFC']
+            },
+            {
+                id: 'pastel_sorbet',
+                name: 'Sorbet Pastels',
+                swatches: ['#FF9678', '#E9D8FA', '#CCFBEF']
+            },
+            {
+                id: 'editorial_noir',
+                name: 'Editorial Contrast',
+                swatches: ['#1A1423', '#FF4D8D', '#F8FAFC']
+            },
+            {
+                id: 'warm_neutrals',
+                name: 'Warm Beige & Crisp',
+                swatches: ['#E6CCB2', '#F8FAFC', '#1A1423']
+            },
+            {
+                id: 'emerald_jewel',
+                name: 'Emerald & Royal',
+                swatches: ['#06D6A0', '#7B2CBF', '#FFD166']
+            }
+        ];
+
+        const CLOSET_COLOR_THEMES = [
+            { name: 'Hot Pink', hex: '#FF4D8D' },
+            { name: 'Coral Orange', hex: '#FF7B54' },
+            { name: 'Sunny Yellow', hex: '#FFD166' },
+            { name: 'Emerald Teal', hex: '#06D6A0' },
+            { name: 'Royal Violet', hex: '#7B2CBF' },
+            { name: 'Cobalt Blue', hex: '#3B82F6' },
+            { name: 'Sage Green', hex: '#68A357' },
+            { name: 'Warm Beige', hex: '#E6CCB2' },
+            { name: 'Crisp White', hex: '#F8FAFC' },
+            { name: 'Jet Black', hex: '#1A1423' }
+        ];
+
+        // Rich Outfit Generator Templates per Body Shape
+        const SHAPE_OUTFIT_BANK = {
+            hourglass: [
+                {
+                    title: 'Cinched Wrap & High-Waist Straight',
+                    pieces: [
+                        { role: 'Top', name: 'Ribbed Surplice Wrap Top', detail: 'Frames neckline & cinches waist', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'High-Rise Tailored Straight Jeans', detail: 'Follows natural hip curve', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Pointed Kitten-Heel Slingbacks', detail: 'Elongates leg line', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Sculptural Gold Belt & Mini Bag', detail: 'Highlights narrowest point', icon: 'ph-handbag' }
+                    ],
+                    whyItWorks: 'The wrap V-neck mirrors your balanced bust-to-hip ratio while locking focus right onto your defined waist without adding bulk.'
+                },
+                {
+                    title: 'Square-Neck Knit & Bias Midi',
+                    pieces: [
+                        { role: 'Top', name: 'Fitted Square-Neck Ribbed Bodysuit', detail: 'Clean collarbone framing', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'Satin Bias-Cut Midi Skirt', detail: 'Fluid drape over curves', icon: 'ph-dress' },
+                        { role: 'Shoes', name: 'Strappy Block-Heel Sandals', detail: 'Balanced visual weight', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Retro Cat-Eye Sunglasses', detail: 'Playful editorial finish', icon: 'ph-sunglasses' }
+                    ],
+                    whyItWorks: 'A bias-cut skirt skims smoothly over your hips while a tucked square-neck top maintains effortless upper-and-lower symmetry.'
+                },
+                {
+                    title: 'Belted Cropped Trench & Flare',
+                    pieces: [
+                        { role: 'Outerwear', name: 'Cropped Tie-Waist Trench Jacket', detail: 'Accentuates waist height', icon: 'ph-coat-hanger' },
+                        { role: 'Bottom', name: 'High-Waisted Tailored Flare Trousers', detail: 'Mirrors hip proportion', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Platform Retro Leather Loafers', detail: 'Adds confident height', icon: 'ph-sneaker' },
+                        { role: 'Accessory', name: 'Chunky Resin Hoop Earrings', detail: 'Draws eye to face', icon: 'ph-sparkle' }
+                    ],
+                    whyItWorks: 'Subtle flared hems echo the curve of your shoulders and hips, while the belted waist keeps your proportions front and center.'
+                },
+                {
+                    title: 'Sweetheart Corset & Pencil Midi',
+                    pieces: [
+                        { role: 'Top', name: 'Sweetheart Seamed Bustier Top', detail: 'Soft romantic structure', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'High-Slit Knit Pencil Skirt', detail: 'Sleek curve-hugging fit', icon: 'ph-dress' },
+                        { role: 'Shoes', name: 'Metallic Strappy Stiletto Heels', detail: 'Dressy lift', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Crystal Top-Handle Clutch', detail: 'Statement sparkle', icon: 'ph-handbag' }
+                    ],
+                    whyItWorks: 'Seamed bodice tailoring supports and defines your torso while the sleek pencil skirt creates an uninterrupted hourglass line.'
+                }
+            ],
+            pear: [
+                {
+                    title: 'Puff-Sleeve Statement & A-Line Flow',
+                    pieces: [
+                        { role: 'Top', name: 'Organza Puff-Sleeve Blouse', detail: 'Broadens shoulder line', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'High-Waist Pleated A-Line Midi', detail: 'Skims gracefully past hips', icon: 'ph-dress' },
+                        { role: 'Shoes', name: 'Pointed-Toe Ankle Boots', detail: 'Lengthens lower half', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Layered Statement Collar Necklace', detail: 'Draws gaze upward', icon: 'ph-sparkle' }
+                    ],
+                    whyItWorks: 'Voluminous puff sleeves visually widen your shoulders to match your hips, while the structured A-line skirt glides cleanly without clinging.'
+                },
+                {
+                    title: 'Boat-Neck Bright & Wide-Leg Drape',
+                    pieces: [
+                        { role: 'Top', name: 'Vibrant Boat-Neck Fitted Knit', detail: 'Horizontally widens shoulders', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'Dark Fluid Wide-Leg Trousers', detail: 'Streamlined vertical drape', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Platform Court Sneakers', detail: 'Modern street comfort', icon: 'ph-sneaker' },
+                        { role: 'Accessory', name: 'Printed Silk Neck Scarf', detail: 'Upper-body focal pop', icon: 'ph-sparkle' }
+                    ],
+                    whyItWorks: 'A bright boat-neck top expands your upper silhouette while dark wide-leg trousers fall straight from the hip for effortless balance.'
+                },
+                {
+                    title: 'Structured Cropped Jacket & Bootcut',
+                    pieces: [
+                        { role: 'Outerwear', name: 'Sharp-Shouldered Cropped Tweed Jacket', detail: 'Hits right at high waist', icon: 'ph-coat-hanger' },
+                        { role: 'Bottom', name: 'Deep-Indigo High-Rise Bootcut Jeans', detail: 'Balances hip width', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Square-Toe Heeled Mules', detail: 'Sleek finish', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Bold Geometric Drop Earrings', detail: 'Face-framing', icon: 'ph-sparkle' }
+                    ],
+                    whyItWorks: 'Ending your jacket right at the narrowest part of your waist avoids cutting across the hips, while bootcut hems create lower-leg harmony.'
+                },
+                {
+                    title: 'Off-Shoulder Ruffle & Palazzo',
+                    pieces: [
+                        { role: 'Top', name: 'Ruffle-Trimmed Bardot Off-Shoulder Top', detail: 'Highlights collarbones', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'Tailored High-Waist Palazzo Pants', detail: 'Breezy, balanced movement', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Strappy Metallic Block Heels', detail: 'Party-ready polish', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Structured Crossbody Box Bag', detail: 'Worn high at waist', icon: 'ph-handbag' }
+                    ],
+                    whyItWorks: 'Baring your shoulders and adding ruffle texture up top creates immediate proportion symmetry with flowing palazzo trousers.'
+                }
+            ],
+            inverted: [
+                {
+                    title: 'Deep V-Neck Knit & Pleated Volume',
+                    pieces: [
+                        { role: 'Top', name: 'Soft Draped V-Neck Silk Camisole', detail: 'Narrows & softens shoulders', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'Sunburst Pleated Satin Midi Skirt', detail: 'Adds dynamic hip volume', icon: 'ph-dress' },
+                        { role: 'Shoes', name: 'Colorful Suede Ballet Flats', detail: 'Anchors lower half', icon: 'ph-sneaker' },
+                        { role: 'Accessory', name: 'Hip-Slung Chain Belt', detail: 'Draws visual interest down', icon: 'ph-sparkle' }
+                    ],
+                    whyItWorks: 'A V-neckline draws the eye inward to soften broad shoulders, while accordion pleats add gorgeous movement and fullness to your lower half.'
+                },
+                {
+                    title: 'Halter-Neck Top & Cargo Parachute Pants',
+                    pieces: [
+                        { role: 'Top', name: 'Sleek Ribbed Racer-Halter Tank', detail: 'Breaks up shoulder width', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'Bright Pocket-Detail Cargo Trousers', detail: 'Builds lower-body presence', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Chunky Two-Tone Retro Trainers', detail: 'Grounded streetwear edge', icon: 'ph-sneaker' },
+                        { role: 'Accessory', name: 'Slouchy Hobo Shoulder Bag', detail: 'Rests at hip level', icon: 'ph-handbag' }
+                    ],
+                    whyItWorks: 'Halter straps angle inward toward the neck to minimize shoulder breadth, while bold cargo pockets create balanced volume around the hips.'
+                },
+                {
+                    title: 'Peplum Waist Top & Paperbag Shorts',
+                    pieces: [
+                        { role: 'Top', name: 'V-Neck Flared Peplum Blouse', detail: 'Flares out over hips', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'Tailored Paperbag-Waist Shorts', detail: 'Creates curve at hip line', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Woven Espadrille Wedges', detail: 'Warm-weather lift', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Oversized Tote Bag', detail: 'Carried at hip', icon: 'ph-handbag' }
+                    ],
+                    whyItWorks: 'The peplum hem flares outward right at your hips, visually equalizing your upper and lower proportions.'
+                },
+                {
+                    title: 'Wrap Cardigan & Printed Wide-Leg',
+                    pieces: [
+                        { role: 'Top', name: 'Fine-Knit Wrap Tie Cardigan', detail: 'Diagonal slimming lines', icon: 'ph-coat-hanger' },
+                        { role: 'Bottom', name: 'Bold Geometric Wide-Leg Trousers', detail: 'Vibrant lower focal point', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Pointed Loafers', detail: 'Smart polish', icon: 'ph-sneaker' },
+                        { role: 'Accessory', name: 'Long Pendant Necklace', detail: 'Vertical center line', icon: 'ph-sparkle' }
+                    ],
+                    whyItWorks: 'Keeping your top sleek and dark while wearing vibrant patterned trousers shifts visual weight downward for total balance.'
+                }
+            ],
+            rectangle: [
+                {
+                    title: 'Color-Blocked Crop & Paperbag Waist',
+                    pieces: [
+                        { role: 'Top', name: 'Color-Blocked Boxy Cropped Tee', detail: 'Defines upper torso', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'High-Waist Belted Paperbag Trousers', detail: 'Sculpts instant waist curve', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Chunky Platform Sneakers', detail: 'Playful proportion', icon: 'ph-sneaker' },
+                        { role: 'Accessory', name: 'Wide Contrast Waist Belt', detail: 'Cinched focal point', icon: 'ph-sparkle' }
+                    ],
+                    whyItWorks: 'Paperbag waistbands gather fabric at your midsection to create the illusion of a cinched waist and fuller hips.'
+                },
+                {
+                    title: 'Ruffle-Shoulder Blouse & Tiered Skirt',
+                    pieces: [
+                        { role: 'Top', name: 'Eyelet Ruffle-Sleeve Peplum Top', detail: 'Adds dimension up top', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'Tiered Ruffle Midi Skirt', detail: 'Soft movement & volume', icon: 'ph-dress' },
+                        { role: 'Shoes', name: 'Lace-Up Block Heel Sandals', detail: 'Feminine lift', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Woven Half-Moon Bag', detail: 'Curved silhouette', icon: 'ph-handbag' }
+                    ],
+                    whyItWorks: 'Strategic ruffles at both the shoulders and skirt hem build soft curves above and below a cinched waistline.'
+                },
+                {
+                    title: 'Cinched Blazer & Tailored Mini',
+                    pieces: [
+                        { role: 'Outerwear', name: 'Hourglass-Cut Belted Blazer', detail: 'Tailored waist nip', icon: 'ph-coat-hanger' },
+                        { role: 'Bottom', name: 'A-Line Tweed Mini Skirt', detail: 'Flares gently from waist', icon: 'ph-dress' },
+                        { role: 'Shoes', name: 'Knee-High Sleek Boots', detail: 'Editorial edge', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Structured Mini Satchel', detail: 'Crisp finish', icon: 'ph-handbag' }
+                    ],
+                    whyItWorks: 'A structured blazer belted over an A-line mini creates an instant X-shaped silhouette on athletic frames.'
+                },
+                {
+                    title: 'Cut-Out Halter & Carpenter Barrel Jeans',
+                    pieces: [
+                        { role: 'Top', name: 'Asymmetric Cut-Out Ribbed Top', detail: 'Dynamic diagonal lines', icon: 'ph-t-shirt' },
+                        { role: 'Bottom', name: 'Sculpted Barrel-Leg Denim', detail: 'Adds architectural hip curve', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Pointed-Toe Slingbacks', detail: 'Refined contrast', icon: 'ph-high-heel' },
+                        { role: 'Accessory', name: 'Stacked Bangle Bracelets', detail: 'Expressive detail', icon: 'ph-sparkle' }
+                    ],
+                    whyItWorks: 'Barrel-leg jeans curve outward through the thigh and taper at the ankle, adding cool, effortless shape.'
+                }
+            ],
+            apple: [
+                {
+                    title: 'Open Tailored Blazer & Ankle Grazer',
+                    pieces: [
+                        { role: 'Outerwear', name: 'Single-Breasted Open Waterfall Blazer', detail: 'Creates long vertical lines', icon: 'ph-coat-hanger' },
+                        { role: 'Bottom', name: 'Slim Ankle-Grazer Cigarette Pants', detail: 'Showcases slender legs', icon: 'ph-pants' },
+                        { role: 'Shoes', name: 'Pointed-Toe V-Cut Mules', detail: 'Elongates foot & ankle', icon: 'ph-high-heel' },
+        // Starter Digital Closet Items (10 distinct color themes)
+        const STARTER_CLOSET_ITEMS = [
+            {
+                id: 'starter-1',
+                name: 'Hot Pink Cropped Blazer',
+                category: 'Outerwear',
+                colorHex: '#FF4D8D',
+                colorName: 'Hot Pink',
+                icon: 'ph-coat-hanger',
+                isCustomImage: false
+            },
+            {
+                id: 'starter-2',
+                name: 'Sunny Ribbed Wrap Top',
+                category: 'Tops',
+                colorHex: '#FFD166',
+                colorName: 'Sunny Yellow',
+                icon: 'ph-t-shirt',
+                isCustomImage: false
+            },
+            {
+                id: 'starter-3',
+                name: 'Cobalt Wide-Leg Denim',
+                category: 'Bottoms',
+                colorHex: '#3B82F6',
+                colorName: 'Cobalt Blue',
+                icon: 'ph-pants',
+                isCustomImage: false
+            },
+            {
+                id: 'starter-4',
+                name: 'Emerald Teal Pleated Midi',
+                category: 'Bottoms',
+                colorHex: '#06D6A0',
+                colorName: 'Emerald Teal',
+                icon: 'ph-dress',
+                isCustomImage: false
+            },
+            {
+                id: 'starter-5',
+                name: 'Violet Platform Sneakers',
+                category: 'Shoes',
+                colorHex: '#7B2CBF',
+                colorName: 'Royal Violet',
+                icon: 'ph-sneaker',
+                isCustomImage: false
+            },
+            {
+                id: 'starter-6',
+                name: 'Coral Sculptural Mini Bag',
+                category: 'Accessories',
+                colorHex: '#FF7B54',
+                colorName: 'Coral Orange',
+                icon: 'ph-handbag',
+                isCustomImage: false
+            },
+            {
+                id: 'starter-7',
+                name: 'Sage Linen Oversized Shirt',
+                category: 'Tops',
+                colorHex: '#68A357',
+                colorName: 'Sage Green',
+                icon: 'ph-t-shirt',
+                isCustomImage: false
+            },
+            {
+                id: 'starter-8',
+                name: 'Warm Beige Trench Coat',
+                category: 'Outerwear',
+                colorHex: '#E6CCB2',
+                colorName: 'Warm Beige',
+                icon: 'ph-coat-hanger',
+                isCustomImage: false
+            },
+            {
+                id: 'starter-9',
+                name: 'Crisp White Poplin Blouse',
+                category: 'Tops',
+                colorHex: '#F8FAFC',
+                colorName: 'Crisp White',
+                icon: 'ph-t-shirt',
+                isCustomImage: false
+            },
+            {
+                id: 'starter-10',
+                name: 'Jet Black Tailored Trousers',
+                category: 'Bottoms',
+                colorHex: '#1A1423',
+                colorName: 'Jet Black',
+                icon: 'ph-pants',
+                isCustomImage: false
+            }
+        ];
+
+        // =====================================================================
+        // 2. APPLICATION STATE
+        // =====================================================================
+        let state = {
+            currentUser: null, // { id, name, email, defaultShape }
+            activeView: 'stylist',
+            selectedShape: 'hourglass',
+            selectedOccasion: 'Casual Chic',
+            selectedMood: 'dopamine',
+            generatedOutfits: [],
+            closetItems: [],
+            closetFilter: 'All',
+            closetColorFilter: 'All',
+            pendingUploadDataUrl: null,
+            canvasSlots: {
+                Tops: null,
+                Bottoms: null,
+                Outerwear: null,
+                Shoes: null
+            },
+            savedLookbook: []
+        };
+
+        // =====================================================================
+        // 3. INITIALIZATION & LOCALSTORAGE PERSISTENCE
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSessionFromStorage();
+            loadUserWardrobeAndLookbook();
+            renderAuthHeader();
+            renderStylistControls();
+            generateStyledOutfits(false);
+            renderClosetFilters();
+            renderClosetGrid();
+            renderOutfitCanvas();
+            renderSavedLookbook();
+            setupDragAndDrop();
+        });
+
+        function getStorageKey(prefix) {
+            const uid = state.currentUser ? state.currentUser.id : 'guest';
+            return `${prefix}${uid}`;
+        }
+
+        function loadSessionFromStorage() {
+            try {
+                const rawSession = localStorage.getItem(STORAGE_KEYS.SESSION);
+                if (rawSession) {
+                    state.currentUser = JSON.parse(rawSession);
+                    if (state.currentUser.defaultShape) {
+                        state.selectedShape = state.currentUser.defaultShape;
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not parse session:', e);
+            }
+        }
+
+        function loadUserWardrobeAndLookbook() {
+            try {
+                const closetRaw = localStorage.getItem(getStorageKey(STORAGE_KEYS.CLOSET_PREFIX));
+                if (closetRaw) {
+                    state.closetItems = JSON.parse(closetRaw);
+                } else {
+                    state.closetItems = [...STARTER_CLOSET_ITEMS];
+                    saveClosetToStorage();
+                }
+
+                const lookbookRaw = localStorage.getItem(getStorageKey(STORAGE_KEYS.LOOKBOOK_PREFIX));
+                state.savedLookbook = lookbookRaw ? JSON.parse(lookbookRaw) : [];
+            } catch (e) {
+                console.warn('Storage read error:', e);
+                state.closetItems = [...STARTER_CLOSET_ITEMS];
+                state.savedLookbook = [];
+            }
+            updateHeaderCounts();
+        }
+
+        function saveClosetToStorage() {
+            try {
+                localStorage.setItem(getStorageKey(STORAGE_KEYS.CLOSET_PREFIX), JSON.stringify(state.closetItems));
+            } catch (e) {
+                showToast('Storage limit reached! Try uploading a smaller photo.', 'error');
+            }
+            updateHeaderCounts();
+        }
+
+        function saveLookbookToStorage() {
+            try {
+                localStorage.setItem(getStorageKey(STORAGE_KEYS.LOOKBOOK_PREFIX), JSON.stringify(state.savedLookbook));
+            } catch (e) {
+                console.warn('Could not save lookbook:', e);
+            }
+            updateHeaderCounts();
+        }
+
+        function updateHeaderCounts() {
+            document.getElementById('header-closet-count').textContent = state.closetItems.length;
+            document.getElementById('header-saved-count').textContent = state.savedLookbook.length;
+            const dropdownBadge = document.getElementById('dropdown-saved-badge');
+            if (dropdownBadge) dropdownBadge.textContent = state.savedLookbook.length;
+        }
+
+        // =====================================================================
+        // 4. AUTHENTICATION (LOG IN / SIGN UP / DEMO / LOG OUT)
+        // =====================================================================
+        function openAuthModal(mode = 'login') {
+            setAuthModalMode(mode);
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function setAuthModalMode(mode) {
+            const loginTab = document.getElementById('auth-tab-login');
+            const signupTab = document.getElementById('auth-tab-signup');
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+
+            if (mode === 'login') {
+                loginTab.className = 'py-2 rounded-xl font-display font-extrabold text-sm transition-all bg-ink text-white cursor-pointer';
+                signupTab.className = 'py-2 rounded-xl font-display font-extrabold text-sm transition-all text-ink/70 hover:text-ink cursor-pointer';
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            } else {
+                signupTab.className = 'py-2 rounded-xl font-display font-extrabold text-sm transition-all bg-ink text-white cursor-pointer';
+                loginTab.className = 'py-2 rounded-xl font-display font-extrabold text-sm transition-all text-ink/70 hover:text-ink cursor-pointer';
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        function handleSignupSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value;
+            const defaultShape = document.getElementById('signup-shape').value;
+
+            if (!name || !email || !password) return;
+
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+            if (users.some(u => u.email === email)) {
+                showToast('An account with this email already exists. Please Log In!', 'error');
+                setAuthModalMode('login');
+                document.getElementById('login-email').value = email;
+                return;
+            }
+
+            const newUser = {
+                id: 'user_' + Date.now(),
+                name,
+                email,
+                password,
+                defaultShape
+            };
+
+            users.push(newUser);
+            localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+
+            completeLogin(newUser);
+            showToast(`Welcome to Wardrobia, ${newUser.name}! ✨`, 'success');
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+            const foundUser = users.find(u => u.email === email && u.password === password);
+
+            if (!foundUser) {
+                // If user isn't registered yet, give a helpful hint or allow quick demo
+                showToast('Invalid email or password. Try "Create Account" or Demo Login!', 'error');
+                return;
+            }
+
+            completeLogin(foundUser);
+            showToast(`Welcome back, ${foundUser.name}! 💖`, 'success');
+        }
+
+        function loginAsDemoUser() {
+            const demoUser = {
+                id: 'demo_stylist_01',
+                name: 'Maya Lin',
+                email: 'maya@wardrobia.style',
+                defaultShape: state.selectedShape || 'hourglass'
+            };
+            completeLogin(demoUser);
+            showToast('Signed in as Demo Stylist (Maya Lin)! ⚡', 'success');
+        }
+
+        function completeLogin(userObj) {
+            const sessionData = {
+                id: userObj.id,
+                name: userObj.name,
+                email: userObj.email,
+                defaultShape: userObj.defaultShape || 'hourglass'
+            };
+            state.currentUser = sessionData;
+            localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionData));
+
+            if (sessionData.defaultShape) {
+                state.selectedShape = sessionData.defaultShape;
+            }
+
+            closeAuthModal();
+            loadUserWardrobeAndLookbook();
+            renderAuthHeader();
+            renderStylistControls();
+            generateStyledOutfits(false);
+            renderClosetGrid();
+            renderSavedLookbook();
+        }
+
+        function logoutUser() {
+            state.currentUser = null;
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+            document.getElementById('account-dropdown').classList.add('hidden');
+            loadUserWardrobeAndLookbook();
+            renderAuthHeader();
+            renderClosetGrid();
+            renderSavedLookbook();
+            showToast('You have been logged out.', 'info');
+        }
+
+        function toggleAccountMenu() {
+            const dropdown = document.getElementById('account-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function updateUserDefaultShape(newShape) {
+            if (!state.currentUser) return;
+            state.currentUser.defaultShape = newShape;
+            state.selectedShape = newShape;
+            localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
+
+            // Also update in users list if registered
+            const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+            const idx = users.findIndex(u => u.id === state.currentUser.id);
+            if (idx !== -1) {
+                users[idx].defaultShape = newShape;
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+            }
+
+            renderAuthHeader();
+            renderStylistControls();
+            generateStyledOutfits(true);
+            showToast(`Default body shape updated to ${getShapeObj(newShape).name}!`, 'success');
+        }
+
+        function renderAuthHeader() {
+            const loggedOutEl = document.getElementById('auth-logged-out-controls');
+            const loggedInEl = document.getElementById('auth-logged-in-controls');
+            const guestHeroCta = document.getElementById('guest-hero-cta');
+
+            if (state.currentUser) {
+                loggedOutEl.classList.add('hidden');
+                loggedInEl.classList.remove('hidden');
+                if (guestHeroCta) guestHeroCta.classList.add('hidden');
+
+                const initials = state.currentUser.name
+                    .split(' ')
+                    .map(part => part[0])
+                    .join('')
+                    .toUpperCase()
+                    .slice(0, 2);
+
+                const shapeObj = getShapeObj(state.currentUser.defaultShape || state.selectedShape);
+
+                document.getElementById('header-user-avatar').textContent = initials || 'W';
+                document.getElementById('header-user-name').textContent = state.currentUser.name;
+                document.getElementById('header-user-shape').textContent = `${shapeObj.name} Profile`;
+                document.getElementById('dropdown-user-name').textContent = state.currentUser.name;
+                document.getElementById('dropdown-user-email').textContent = state.currentUser.email;
+                document.getElementById('dropdown-shape-select').value = state.currentUser.defaultShape || 'hourglass';
+                document.getElementById('lookbook-owner-subtitle').textContent = `Curated looks saved to ${state.currentUser.name}'s personal Wardrobia profile.`;
+            } else {
+                loggedOutEl.classList.remove('hidden');
+                loggedInEl.classList.add('hidden');
+                if (guestHeroCta) guestHeroCta.classList.remove('hidden');
+                document.getElementById('lookbook-owner-subtitle').textContent = 'Sign in to sync your saved outfits across sessions!';
+            }
+        }
+
+        // Close account dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const controls = document.getElementById('auth-logged-in-controls');
+            const dropdown = document.getElementById('account-dropdown');
+            if (controls && dropdown && !controls.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // =====================================================================
+        // 5. NAVIGATION & VIEW SWITCHING
+        // =====================================================================
+        function switchView(viewName) {
+            state.activeView = viewName;
+            ['stylist', 'closet', 'lookbook'].forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                const navBtn = document.getElementById(`nav-${v}`);
+                if (v === viewName) {
+                    section.classList.remove('hidden');
+                    navBtn.classList.add('active');
+                    navBtn.classList.remove('text-ink/80');
+                } else {
+                    section.classList.add('hidden');
+                    navBtn.classList.remove('active');
+                    navBtn.classList.add('text-ink/80');
+                }
+            });
+
+            if (viewName === 'lookbook') {
+                renderSavedLookbook();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // 6. VIEW 1: BODY SHAPE STYLIST LOGIC
+        // =====================================================================
+        function getShapeObj(id) {
+            return BODY_SHAPES.find(s => s.id === id) || BODY_SHAPES[0];
+        }
+
+        function renderStylistControls() {
+            // 1. Body Shape Cards
+            const shapeGrid = document.getElementById('body-shape-selector');
+            shapeGrid.innerHTML = BODY_SHAPES.map(shape => {
+                const isSelected = shape.id === state.selectedShape;
+                return `
+                    <button type="button" onclick="selectBodyShape('${shape.id}')"
+                        class="p-3.5 rounded-2xl border-2 border-ink text-center transition-all cursor-pointer flex flex-col items-center justify-between gap-2 ${
+                            isSelected
+                                ? `${shape.activeBg} shadow-neo -translate-y-1`
+                                : `bg-cream hover:${shape.accentBg} text-ink shadow-neo-sm`
+                        }">
+                        <div class="w-12 h-12 rounded-xl ${isSelected ? 'bg-white/20' : shape.accentBg} flex items-center justify-center">
+                            ${shape.svg}
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-sm leading-tight">${shape.name}</div>
+                            <div class="text-[11px] font-bold opacity-80 mt-0.5">${shape.tagline}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const activeShape = getShapeObj(state.selectedShape);
+            document.getElementById('stylist-active-shape-pill').textContent = `${activeShape.name} Selected`;
+            document.getElementById('shape-insight-title').textContent = activeShape.insightTitle;
+            document.getElementById('shape-insight-desc').textContent = activeShape.insightDesc;
+
+            // 2. Occasion Pills
+            const occContainer = document.getElementById('occasion-selector');
+            occContainer.innerHTML = OCCASIONS.map(occ => {
+                const isSelected = occ.id === state.selectedOccasion;
+                return `
+                    <button type="button" onclick="selectOccasion('${occ.id}')"
+                        class="px-3 py-2.5 rounded-xl border-2 border-ink text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                            isSelected
+                                ? 'bg-ink text-white shadow-neo-sm -translate-y-0.5'
+                                : 'bg-cream hover:bg-sunny-100 text-ink'
+                        }">
+                        <i class="ph-fill ${occ.icon} text-base ${isSelected ? 'text-sunny-400' : 'text-hotpink-500'}"></i>
+                        <span>${occ.id}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // 3. Color Palette Moods
+            const moodContainer = document.getElementById('palette-selector');
+            moodContainer.innerHTML = COLOR_MOODS.map(mood => {
+                const isSelected = mood.id === state.selectedMood;
+                const dots = mood.swatches.map(hex =>
+                    `<span class="w-3.5 h-3.5 rounded-full border border-ink" style="background-color: ${hex};"></span>`
+                ).join('');
+                return `
+                    <button type="button" onclick="selectColorMood('${mood.id}')"
+                        class="px-3 py-2.5 rounded-xl border-2 border-ink text-xs font-extrabold flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                            isSelected
+                                ? 'bg-violetpop-500 text-white shadow-neo-sm -translate-y-0.5'
+                                : 'bg-cream hover:bg-violetpop-50 text-ink'
+                        }">
+                        <span class="truncate">${mood.name}</span>
+                        <span class="flex items-center -space-x-1 shrink-0">${dots}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectBodyShape(shapeId) {
+            state.selectedShape = shapeId;
+            renderStylistControls();
+            generateStyledOutfits(false);
+        }
+
+        function selectOccasion(occId) {
+            state.selectedOccasion = occId;
+            renderStylistControls();
+            generateStyledOutfits(false);
+        }
+
+        function selectColorMood(moodId) {
+            state.selectedMood = moodId;
+            renderStylistControls();
+            generateStyledOutfits(false);
+        }
+
+        function generateStyledOutfits(notify = false) {
+            const shapeObj = getShapeObj(state.selectedShape);
+            const moodObj = COLOR_MOODS.find(m => m.id === state.selectedMood) || COLOR_MOODS[0];
+            const pool = [...(SHAPE_OUTFIT_BANK[state.selectedShape] || SHAPE_OUTFIT_BANK.hourglass)];
+
+            // Shuffle pool and pick 3 distinct templates
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+
+            const selectedThree = pool.slice(0, 3).map((tpl, index) => ({
+                id: `stylist_${state.selectedShape}_${Date.now()}_${index}`,
+                source: 'Body Shape Stylist',
+                shapeName: shapeObj.name,
+                occasion: state.selectedOccasion,
+                moodName: moodObj.name,
+                swatches: moodObj.swatches,
+                title: `${tpl.title}`,
+                pieces: tpl.pieces,
+                whyItWorks: tpl.whyItWorks
+            }));
+
+            state.generatedOutfits = selectedThree;
+            document.getElementById('results-subtitle-badge').textContent = `${shapeObj.name} • ${state.selectedOccasion} • ${moodObj.name}`;
+            renderGeneratedOutfitCards();
+
+            if (notify) {
+                showToast(`Generated 3 fresh ${shapeObj.name} outfits! ✨`, 'success');
+            }
+        }
+
+        function renderGeneratedOutfitCards() {
+            const container = document.getElementById('generated-outfits-grid');
+            const headerAccents = [
+                'from-hotpink-500 to-coralpop-500',
+                'from-tealpop-400 to-sunny-400',
+                'from-violetpop-500 to-hotpink-500'
+            ];
+
+            container.innerHTML = state.generatedOutfits.map((outfit, idx) => {
+                const isSaved = state.savedLookbook.some(saved => saved.title === outfit.title && saved.shapeName === outfit.shapeName);
+                const swatchHtml = outfit.swatches.map(hex =>
+                    `<span class="w-4 h-4 rounded-full border border-ink shadow-neo-sm" style="background-color: ${hex};" title="${hex}"></span>`
+                ).join('');
+
+                const piecesHtml = outfit.pieces.map(piece => `
+                    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-cream border border-ink/15">
+                        <div class="w-9 h-9 rounded-xl bg-white border border-ink flex items-center justify-center shrink-0">
+                            <i class="ph-fill ${piece.icon} text-lg text-ink"></i>
+                        </div>
+                        <div class="min-w-0 flex-grow">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-violetpop-600">${piece.role}</div>
+                            <div class="text-xs font-extrabold text-ink truncate">${piece.name}</div>
+                            <div class="text-[11px] text-ink/60 truncate">${piece.detail}</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <article class="bg-white rounded-3xl border-2 border-ink shadow-neo overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-1">
+                        <div>
+                            <!-- Colorful Card Top Banner -->
+                            <div class="h-3 bg-gradient-to-r ${headerAccents[idx % headerAccents.length]} border-b-2 border-ink"></div>
+                            
+                            <div class="p-5 space-y-4">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                            <span class="px-2 py-0.5 rounded-md bg-sunny-300 border border-ink text-[10px] font-extrabold uppercase">${outfit.shapeName}</span>
+                                            <span class="px-2 py-0.5 rounded-md bg-tealpop-100 border border-ink text-[10px] font-extrabold">${outfit.occasion}</span>
+                                        </div>
+                                        <h3 class="font-display text-lg font-extrabold text-ink leading-snug">${outfit.title}</h3>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0 pt-1" title="Palette Swatches">
+                                        ${swatchHtml}
+                                    </div>
+                                </div>
+
+                                <!-- Multi-piece Breakdown -->
+                                <div class="space-y-2">
+                                    ${piecesHtml}
+                                </div>
+
+                                <!-- Why It Works Box -->
+                                <div class="p-3 rounded-2xl bg-violetpop-50 border border-violetpop-400/40">
+                                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-violetpop-600 flex items-center gap-1 mb-1">
+                                        <i class="ph-fill ph-sparkle"></i> Why It Flatters ${outfit.shapeName}
+                                    </div>
+                                    <p class="text-xs text-ink/85 font-medium leading-relaxed">${outfit.whyItWorks}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer Save Action -->
+                        <div class="px-5 pb-5 pt-1">
+                            <button onclick="saveStylistOutfitToLookbook(${idx})"
+                                class="btn-neo-sm w-full py-2.5 px-4 rounded-xl font-display font-extrabold text-xs sm:text-sm border-2 border-ink shadow-neo-sm flex items-center justify-center gap-2 cursor-pointer ${
+                                    isSaved
+                                        ? 'bg-tealpop-400 text-ink'
+                                        : 'bg-hotpink-500 hover:bg-hotpink-600 text-white'
+                                }">
+                                <i class="${isSaved ? 'ph-fill ph-check-circle' : 'ph-fill ph-heart'} text-base"></i>
+                                <span>${isSaved ? 'Saved in Lookbook' : 'Save to Lookbook'}</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function saveStylistOutfitToLookbook(index) {
+            if (!state.currentUser) {
+                showToast('Sign in or use Demo Login to save outfits to your Lookbook! 🔐', 'info');
+                openAuthModal('login');
+                return;
+            }
+
+            const outfit = state.generatedOutfits[index];
+            if (!outfit) return;
+
+            const alreadyExists = state.savedLookbook.some(
+                item => item.title === outfit.title && item.shapeName === outfit.shapeName
+            );
+
+            if (alreadyExists) {
+                showToast('This outfit is already in your Saved Lookbook!', 'info');
+                return;
+            }
+
+            state.savedLookbook.unshift({
+                ...outfit,
+                savedAt: new Date().toLocaleDateString()
+            });
+
+            saveLookbookToStorage();
+            renderGeneratedOutfitCards();
+            showToast(`Saved "${outfit.title}" to your Lookbook! 💖`, 'success');
+        }
+
+        // =====================================================================
+        // 7. VIEW 2: DIGITAL CLOSET & MIX-AND-MATCH STUDIO
+        // =====================================================================
+        function setupDragAndDrop() {
+            const dropzone = document.getElementById('closet-dropzone');
+            if (!dropzone) return;
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evtName => {
+                dropzone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+
+            dropzone.addEventListener('dragover', () => {
+                dropzone.classList.add('border-hotpink-500', 'bg-hotpink-50');
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-hotpink-500', 'bg-hotpink-50');
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                dropzone.classList.remove('border-hotpink-500', 'bg-hotpink-50');
+                const files = e.dataTransfer.files;
+                if (files && files[0]) {
+                    processUploadedImageFile(files[0]);
+                }
+            });
+        }
+
+        function handleClosetPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processUploadedImageFile(file);
+            }
+        }
+
+        function processUploadedImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select a valid image file (PNG, JPG, WEBP).', 'error');
+                return;
+            }
+
+            // Compress image via canvas so localStorage stays fast & clean
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 480;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height && width > MAX_SIZE) {
+                        height = Math.round((height * MAX_SIZE) / width);
+                        width = MAX_SIZE;
+                    } else if (height > MAX_SIZE) {
+                        width = Math.round((width * MAX_SIZE) / height);
+                        height = MAX_SIZE;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    state.pendingUploadDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    document.getElementById('closet-upload-preview').src = state.pendingUploadDataUrl;
+                    document.getElementById('dropzone-empty-state').classList.add('hidden');
+                    document.getElementById('dropzone-preview-state').classList.remove('hidden');
+
+                    // Auto-populate name from filename if empty
+                    const nameInput = document.getElementById('new-item-name');
+                    if (!nameInput.value.trim()) {
+                        const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+                        nameInput.value = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadPreview(event) {
+            if (event) event.stopPropagation();
+            state.pendingUploadDataUrl = null;
+            document.getElementById('closet-photo-input').value = '';
+            document.getElementById('dropzone-preview-state').classList.add('hidden');
+            document.getElementById('dropzone-empty-state').classList.remove('hidden');
+        }
+
+        function getCategoryDefaultIcon(category) {
+            const map = {
+                Tops: 'ph-t-shirt',
+                Bottoms: 'ph-pants',
+                Outerwear: 'ph-coat-hanger',
+                Shoes: 'ph-sneaker',
+                Accessories: 'ph-handbag'
+            };
+            return map[category] || 'ph-t-shirt';
+        }
+
+        function submitNewClosetItem(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('new-item-name');
+            const categorySelect = document.getElementById('new-item-category');
+            const colorSelect = document.getElementById('new-item-color');
+
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            const category = categorySelect.value;
+            const colorHex = colorSelect.value;
+            const colorName = colorSelect.options[colorSelect.selectedIndex].getAttribute('data-cname') || 'Vibrant';
+
+            const newItem = {
+                id: 'item_' + Date.now(),
+                name,
+                category,
+                colorHex,
+                colorName,
+                icon: getCategoryDefaultIcon(category),
+                isCustomImage: Boolean(state.pendingUploadDataUrl),
+                imageUrl: state.pendingUploadDataUrl || null
+            };
+
+            state.closetItems.unshift(newItem);
+            saveClosetToStorage();
+
+            // Reset form
+            nameInput.value = '';
+            clearUploadPreview();
+
+            // Auto-pin onto Outfit Canvas for instant delight
+            pinItemToCanvas(newItem);
+            renderClosetGrid();
+            showToast(`Added "${newItem.name}" to your Digital Closet! 👕`, 'success');
+        }
+
+        function renderClosetFilters() {
+            const categories = ['All', 'Tops', 'Bottoms', 'Outerwear', 'Shoes', 'Accessories'];
+            const container = document.getElementById('closet-category-filters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = state.closetFilter === cat;
+                return `
+                    <button onclick="setClosetFilter('${cat}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border-2 border-ink whitespace-nowrap transition-all cursor-pointer ${
+                            isActive
+                                ? 'bg-ink text-white shadow-neo-sm'
+                                : 'bg-cream hover:bg-sunny-200 text-ink'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+
+            const colorContainer = document.getElementById('closet-color-filters');
+            if (colorContainer) {
+                const allColorBtn = `
+                    <button onclick="setClosetColorFilter('All')"
+                        class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border-2 border-ink transition-all cursor-pointer ${
+                            state.closetColorFilter === 'All'
+                                ? 'bg-hotpink-500 text-white shadow-neo-sm'
+                                : 'bg-cream hover:bg-hotpink-50 text-ink'
+                        }">
+                        All Colors
+                    </button>
+                `;
+
+                const themeBtns = CLOSET_COLOR_THEMES.map(theme => {
+                    const isActive = state.closetColorFilter === theme.name;
+                    return `
+                        <button onclick="setClosetColorFilter('${theme.name}')"
+                            class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border-2 border-ink flex items-center gap-1.5 transition-all cursor-pointer ${
+                                isActive
+                                    ? 'bg-ink text-white shadow-neo-sm -translate-y-0.5'
+                                    : 'bg-cream hover:bg-sunny-100 text-ink'
+                            }">
+                            <span class="w-3 h-3 rounded-full border border-ink shrink-0" style="background-color: ${theme.hex};"></span>
+                            <span>${theme.name}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                colorContainer.innerHTML = allColorBtn + themeBtns;
+            }
+        }
+
+        function setClosetFilter(category) {
+            state.closetFilter = category;
+            renderClosetFilters();
+            renderClosetGrid();
+        }
+
+        function setClosetColorFilter(colorName) {
+            state.closetColorFilter = colorName;
+            renderClosetFilters();
+            renderClosetGrid();
+        }
+
+        function renderClosetGrid() {
+            const grid = document.getElementById('closet-items-grid');
+            const filtered = state.closetItems.filter(item => {
+                const matchesCat = state.closetFilter === 'All' || item.category === state.closetFilter;
+                const matchesColor = state.closetColorFilter === 'All' || item.colorName === state.closetColorFilter;
+                return matchesCat && matchesColor;
+            });
+
+            document.getElementById('closet-filtered-count').textContent = `${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 border-2 border-dashed border-ink/25 text-center space-y-2">
+                        <i class="ph-duotone ph-t-shirt text-4xl text-hotpink-500"></i>
+                        <p class="font-display font-extrabold text-lg text-ink">No matching items in your closet yet</p>
+                        <p class="text-xs text-ink/60">Upload a piece above or reset your category/color filters to view your wardrobe.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const isPinned = Object.values(state.canvasSlots).some(slotItem => slotItem && slotItem.id === item.id);
+                const isDarkSwatch = item.colorHex === '#1A1423' || item.colorHex === '#7B2CBF' || item.colorHex === '#3B82F6';
+                const visualHtml = item.isCustomImage && item.imageUrl
+                    ? `<img src="${item.imageUrl}" alt="${item.name}" class="w-full h-36 object-cover rounded-2xl border-2 border-ink bg-white">`
+                    : `<div class="w-full h-36 rounded-2xl border-2 border-ink flex flex-col items-center justify-center relative overflow-hidden" style="background-color: ${item.colorHex}26;">
+                            <div class="w-16 h-16 rounded-2xl border-2 border-ink shadow-neo-sm flex items-center justify-center" style="background-color: ${item.colorHex};">
+                                <i class="ph-fill ${item.icon} text-3xl ${isDarkSwatch ? 'text-white' : 'text-ink'}"></i>
+                            </div>
+                       </div>`;
+
+                return `
+                    <div class="bg-white rounded-3xl p-3.5 border-2 border-ink shadow-neo-sm flex flex-col justify-between gap-3 group hover:-translate-y-1 transition-transform">
+                        <div class="relative">
+                            ${visualHtml}
+                            <button onclick="deleteClosetItem('${item.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-white/90 hover:bg-coralpop-500 hover:text-white text-ink border border-ink flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer" title="Delete Item">
+                                <i class="ph-bold ph-trash text-xs"></i>
+                            </button>
+                            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-white/95 border border-ink text-[10px] font-extrabold text-ink">
+                                ${item.category}
+                            </span>
+                        </div>
+
+                        <div>
+                            <h4 class="font-display font-extrabold text-sm text-ink truncate" title="${item.name}">${item.name}</h4>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                <span class="w-3 h-3 rounded-full border border-ink" style="background-color: ${item.colorHex};"></span>
+                                <span class="text-[11px] font-bold text-ink/60">${item.colorName}</span>
+                            </div>
+                        </div>
+
+                        <button onclick="pinClosetItemById('${item.id}')"
+                            class="w-full py-2 px-3 rounded-xl font-display font-extrabold text-xs border-2 border-ink transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                                isPinned
+                                    ? 'bg-sunny-400 text-ink'
+                                    : 'bg-cream hover:bg-tealpop-100 text-ink'
+                            }">
+                            <i class="ph-bold ${isPinned ? 'ph-check' : 'ph-plus'}"></i>
+                            <span>${isPinned ? 'On Styling Board' : 'Style This'}</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteClosetItem(id) {
+            state.closetItems = state.closetItems.filter(i => i.id !== id);
+            // Also remove from canvas if present
+            Object.keys(state.canvasSlots).forEach(slot => {
+                if (state.canvasSlots[slot] && state.canvasSlots[slot].id === id) {
+                    state.canvasSlots[slot] = null;
+                }
+            });
+            saveClosetToStorage();
+            renderClosetGrid();
+            renderOutfitCanvas();
+            showToast('Item removed from your closet.', 'info');
+        }
+
+        function pinClosetItemById(id) {
+            const item = state.closetItems.find(i => i.id === id);
+            if (!item) return;
+            pinItemToCanvas(item);
+            renderClosetGrid();
+            showToast(`Added "${item.name}" to Outfit Canvas!`, 'success');
+        }
+
+        function pinItemToCanvas(item) {
+            // Map Accessories into Shoes/Extra or dedicated slot
+            let targetSlot = item.category;
+            if (targetSlot === 'Accessories') {
+                targetSlot = 'Shoes'; // Or keep 4 slots: Tops, Bottoms, Outerwear, Shoes/Acc
+            }
+            if (!state.canvasSlots.hasOwnProperty(targetSlot)) {
+                targetSlot = 'Tops';
+            }
+            state.canvasSlots[targetSlot] = item;
+            renderOutfitCanvas();
+        }
+
+        function autoStyleClosetCanvas() {
+            const pickRandom = (arr) => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+
+            const tops = state.closetItems.filter(i => i.category === 'Tops');
+            const bottoms = state.closetItems.filter(i => i.category === 'Bottoms');
+            const outerwear = state.closetItems.filter(i => i.category === 'Outerwear');
+            const shoesOrAcc = state.closetItems.filter(i => i.category === 'Shoes' || i.category === 'Accessories');
+
+            state.canvasSlots.Tops = pickRandom(tops) || pickRandom(state.closetItems);
+            state.canvasSlots.Bottoms = pickRandom(bottoms);
+            state.canvasSlots.Outerwear = pickRandom(outerwear);
+            state.canvasSlots.Shoes = pickRandom(shoesOrAcc);
+
+            renderOutfitCanvas();
+            renderClosetGrid();
+            showToast('Auto-styled a fresh combo from your closet! 🎨', 'success');
+        }
+
+        function clearOutfitCanvas() {
+            state.canvasSlots = { Tops: null, Bottoms: null, Outerwear: null, Shoes: null };
+            document.getElementById('canvas-outfit-title').value = '';
+            renderOutfitCanvas();
+            renderClosetGrid();
+        }
+
+        function renderOutfitCanvas() {
+            const slotMeta = [
+                { key: 'Tops', label: 'Top', icon: 'ph-t-shirt' },
+                { key: 'Bottoms', label: 'Bottom', icon: 'ph-pants' },
+                { key: 'Outerwear', label: 'Layer / Dress', icon: 'ph-coat-hanger' },
+                { key: 'Shoes', label: 'Shoes / Acc.', icon: 'ph-sneaker' }
+            ];
+
+            const container = document.getElementById('outfit-canvas-slots');
+            container.innerHTML = slotMeta.map(slot => {
+                const item = state.canvasSlots[slot.key];
+                if (!item) {
+                    return `
+                        <div class="rounded-2xl border-2 border-dashed border-ink/30 bg-white/70 p-3.5 flex flex-col items-center justify-center text-center min-h-[150px]">
+                            <div class="w-10 h-10 rounded-xl bg-ink/5 flex items-center justify-center mb-1.5">
+                                <i class="ph-duotone ${slot.icon} text-xl text-ink/40"></i>
+                            </div>
+                            <span class="text-[11px] font-extrabold uppercase text-ink/50">${slot.label}</span>
+                            <span class="text-[10px] text-ink/40 mt-0.5">Click a piece below</span>
+                        </div>
+                    `;
+                }
+
+                const previewVisual = item.isCustomImage && item.imageUrl
+                    ? `<img src="${item.imageUrl}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover border border-ink mx-auto">`
+                    : `<div class="w-14 h-14 rounded-xl border border-ink mx-auto flex items-center justify-center" style="background-color: ${item.colorHex};">
+                            <i class="ph-fill ${item.icon} text-2xl ${item.colorHex === '#1A1423' || item.colorHex === '#7B2CBF' ? 'text-white' : 'text-ink'}"></i>
+                       </div>`;
+
+                return `
+                    <div class="relative rounded-2xl border-2 border-ink bg-white p-3 shadow-neo-sm flex flex-col justify-between text-center min-h-[150px]">
+                        <button onclick="removeCanvasSlot('${slot.key}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-lg bg-coralpop-100 hover:bg-coralpop-500 hover:text-white text-ink text-xs flex items-center justify-center cursor-pointer" title="Remove">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-violetpop-600">${slot.label}</span>
+                        <div class="my-1.5">${previewVisual}</div>
+                        <div class="text-xs font-extrabold text-ink truncate" title="${item.name}">${item.name}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeCanvasSlot(slotKey) {
+            state.canvasSlots[slotKey] = null;
+            renderOutfitCanvas();
+            renderClosetGrid();
+        }
+
+        function saveCanvasOutfitToLookbook() {
+            if (!state.currentUser) {
+                showToast('Sign in or use Demo Login to save your custom outfits! 🔐', 'info');
+                openAuthModal('login');
+                return;
+            }
+
+            const activePieces = Object.entries(state.canvasSlots)
+                .filter(([, item]) => item !== null)
+                .map(([role, item]) => ({
+                    role,
+                    name: item.name,
+                    detail: `${item.colorName} • ${item.category}`,
+                    icon: item.icon,
+                    imageUrl: item.imageUrl || null,
+                    colorHex: item.colorHex
+                }));
+
+            if (activePieces.length < 2) {
+                showToast('Pick at least 2 clothing pieces on your styling board first!', 'error');
+                return;
+            }
+
+            const titleInput = document.getElementById('canvas-outfit-title');
+            const customTitle = titleInput.value.trim() || `Custom Closet Mix #${state.savedLookbook.length + 1}`;
+            const swatches = activePieces.map(p => p.colorHex || '#FF4D8D').slice(0, 3);
+
+            const newSavedLook = {
+                id: 'closet_look_' + Date.now(),
+                source: 'My Digital Closet',
+                shapeName: getShapeObj(state.selectedShape).name,
+                occasion: 'Custom Mix',
+                moodName: 'Personal Wardrobe',
+                swatches,
+                title: customTitle,
+                pieces: activePieces,
+                whyItWorks: 'Assembled directly from your digitized Wardrobia closet pieces for effortless everyday wear.',
+                savedAt: new Date().toLocaleDateString()
+            };
+
+            state.savedLookbook.unshift(newSavedLook);
+            saveLookbookToStorage();
+            titleInput.value = '';
+            showToast(`Saved "${customTitle}" to your Lookbook! 💖`, 'success');
+        }
+
+        // =====================================================================
+        // 8. VIEW 3: SAVED LOOKBOOK RENDERING
+        // =====================================================================
+        function renderSavedLookbook() {
+            const grid = document.getElementById('lookbook-grid');
+            const emptyState = document.getElementById('lookbook-empty-state');
+
+            if (state.savedLookbook.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = state.savedLookbook.map(look => {
+                const swatchesHtml = (look.swatches || ['#FF4D8D', '#FFD166', '#06D6A0']).map(hex =>
+                    `<span class="w-4 h-4 rounded-full border border-ink" style="background-color: ${hex};"></span>`
+                ).join('');
+
+                const piecesHtml = look.pieces.map(p => `
+                    <div class="flex items-center gap-2.5 p-2 rounded-xl bg-cream border border-ink/15">
+                        ${p.imageUrl
+                            ? `<img src="${p.imageUrl}" class="w-8 h-8 rounded-lg object-cover border border-ink shrink-0">`
+                            : `<div class="w-8 h-8 rounded-lg bg-white border border-ink flex items-center justify-center shrink-0">
+                                    <i class="ph-fill ${p.icon || 'ph-t-shirt'} text-base text-ink"></i>
+                               </div>`
+                        }
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-extrabold uppercase text-hotpink-600">${p.role}</div>
+                            <div class="text-xs font-extrabold text-ink truncate">${p.name}</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <article class="bg-white rounded-3xl p-5 border-2 border-ink shadow-neo flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        <span class="px-2 py-0.5 rounded-md ${look.source === 'My Digital Closet' ? 'bg-tealpop-100' : 'bg-sunny-300'} border border-ink text-[10px] font-extrabold">
+                                            ${look.source}
+                                        </span>
+                                        <span class="text-[10px] font-bold text-ink/50">Saved ${look.savedAt || 'Today'}</span>
+                                    </div>
+                                    <h3 class="font-display text-lg font-extrabold text-ink">${look.title}</h3>
+                                </div>
+                                <div class="flex items-center gap-1 pt-1">${swatchesHtml}</div>
+                            </div>
+
+                            <div class="space-y-2">
+                                ${piecesHtml}
+                            </div>
+
+                            <p class="text-xs text-ink/75 font-medium bg-violetpop-50 p-3 rounded-xl border border-violetpop-400/30">
+                                ${look.whyItWorks}
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-ink/10">
+                            <span class="text-xs font-extrabold text-violetpop-600">${look.shapeName} • ${look.occasion}</span>
+                            <button onclick="deleteSavedLook('${look.id}')" class="px-3 py-1.5 rounded-xl bg-coralpop-100 hover:bg-coralpop-500 hover:text-white text-coralpop-600 font-extrabold text-xs flex items-center gap-1 transition-colors cursor-pointer">
+                                <i class="ph-bold ph-trash"></i> Remove
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function deleteSavedLook(lookId) {
+            state.savedLookbook = state.savedLookbook.filter(l => l.id !== lookId);
+            saveLookbookToStorage();
+            renderSavedLookbook();
+            renderGeneratedOutfitCards();
+            showToast('Removed outfit from Lookbook.', 'info');
+        }
+
+        // =====================================================================
+        // 9. TOAST NOTIFICATIONS
+        // =====================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styleMap = {
+                success: 'bg-tealpop-400 text-ink border-ink',
+                error: 'bg-hotpink-500 text-white border-ink',
+                info: 'bg-sunny-300 text-ink border-ink'
+            };
+            const iconMap = {
+                success: 'ph-check-circle',
+                error: 'ph-warning-circle',
+                info: 'ph-sparkle'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border-2 shadow-neo font-bold text-xs sm:text-sm animate-view ${styleMap[type] || styleMap.info}`;
+            toast.innerHTML = `
+                <i class="ph-fill ${iconMap[type] || iconMap.info} text-xl shrink-0"></i>
+                <span class="flex-grow">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+    </script>
+</body>
+</html>
